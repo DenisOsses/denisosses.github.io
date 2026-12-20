@@ -1,0 +1,375 @@
+---
+interface Props {
+  title?: string;
+  description?: string;
+  code: string;
+  packages?: string[];
+  rows?: number;
+}
+
+const {
+  title = 'Python interactivo (Pyodide)',
+  description,
+  code,
+  packages = ['numpy', 'matplotlib'],
+  rows,
+} = Astro.props;
+
+const cleanCode = code.trim();
+const lineCount = cleanCode.split('\n').length;
+const computedRows = rows ?? Math.min(20, Math.max(6, lineCount + 1));
+const packagesAttr = JSON.stringify(packages);
+---
+
+<div class="py-card" data-py-runner data-packages={packagesAttr}>
+  <div class="py-head">
+    <div class="py-head-left">
+      <span class="py-dots" aria-hidden="true">
+        <i></i><i></i><i></i>
+      </span>
+      <span class="py-title">{title}</span>
+      <span class="py-engine">Python 3 · WASM</span>
+    </div>
+    <div class="py-head-right">
+      {packages.map((pkg) => (
+        <span class="py-pkg">{pkg}</span>
+      ))}
+    </div>
+  </div>
+
+  {description && <div class="py-desc">{description}</div>}
+
+  <div class="py-editor-wrap">
+    <textarea
+      class="py-editor"
+      rows={computedRows}
+      spellcheck="false"
+      aria-label={`Editor Python: ${title}`}
+      data-py-code
+      data-initial={cleanCode}
+    >{cleanCode}</textarea>
+  </div>
+
+  <div class="py-toolbar">
+    <div class="py-actions">
+      <button type="button" class="py-btn py-btn-run" data-py-run>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M8 5v14l11-7z" />
+        </svg>
+        Ejecutar
+      </button>
+      <button type="button" class="py-btn" data-py-reset>Restablecer</button>
+      <button type="button" class="py-btn" data-py-copy>Copiar</button>
+    </div>
+    <span class="py-status" data-py-status>Listo · se descarga al ejecutar (Ctrl+Enter)</span>
+  </div>
+
+  <div class="py-output" data-py-output hidden></div>
+</div>
+
+<script>
+  import { runPythonCode } from '@/scripts/pyodide-runtime';
+
+  function initPyodideRunners() {
+    document.querySelectorAll<HTMLElement>('[data-py-runner]').forEach((root) => {
+      if (root.dataset.initialized) return;
+      root.dataset.initialized = 'true';
+
+      const textarea = root.querySelector<HTMLTextAreaElement>('[data-py-code]')!;
+      const runBtn = root.querySelector<HTMLButtonElement>('[data-py-run]')!;
+      const resetBtn = root.querySelector<HTMLButtonElement>('[data-py-reset]')!;
+      const copyBtn = root.querySelector<HTMLButtonElement>('[data-py-copy]')!;
+      const status = root.querySelector<HTMLElement>('[data-py-status]')!;
+      const output = root.querySelector<HTMLElement>('[data-py-output]')!;
+      const packages: string[] = JSON.parse(root.dataset.packages || '["numpy","matplotlib"]');
+
+      textarea.addEventListener('keydown', (e) => {
+        if (e.key === 'Tab') {
+          e.preventDefault();
+          const start = textarea.selectionStart;
+          const end = textarea.selectionEnd;
+          textarea.value = textarea.value.slice(0, start) + '    ' + textarea.value.slice(end);
+          textarea.selectionStart = textarea.selectionEnd = start + 4;
+        } else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+          e.preventDefault();
+          runBtn.click();
+        }
+      });
+
+      resetBtn.addEventListener('click', () => {
+        textarea.value = textarea.dataset.initial ?? '';
+        output.innerHTML = '';
+        output.setAttribute('hidden', '');
+        status.textContent = 'Código restablecido.';
+        status.className = 'py-status';
+      });
+
+      copyBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(textarea.value);
+          const old = copyBtn.textContent;
+          copyBtn.textContent = 'Copiado ✓';
+          setTimeout(() => { copyBtn.textContent = old; }, 1400);
+        } catch {
+          status.textContent = 'No se pudo copiar al portapapeles.';
+        }
+      });
+
+      runBtn.addEventListener('click', async () => {
+        runBtn.disabled = true;
+        runBtn.classList.add('running');
+        output.removeAttribute('hidden');
+        output.innerHTML = '<div class="py-loading">Preparando entorno Python en tu navegador...</div>';
+        status.className = 'py-status busy';
+
+        const result = await runPythonCode(textarea.value, packages, (msg) => {
+          status.textContent = msg;
+        });
+
+        runBtn.disabled = false;
+        runBtn.classList.remove('running');
+        output.innerHTML = '';
+
+        if (result.stdout.trim()) {
+          const pre = document.createElement('pre');
+          pre.className = 'py-stdout';
+          pre.textContent = result.stdout;
+          output.appendChild(pre);
+        }
+
+        if (result.images.length > 0) {
+          const gallery = document.createElement('div');
+          gallery.className = 'py-plots';
+          result.images.forEach((b64, i) => {
+            const img = document.createElement('img');
+            img.src = `data:image/png;base64,${b64}`;
+            img.alt = `Gráfico Python ${i + 1}`;
+            gallery.appendChild(img);
+          });
+          output.appendChild(gallery);
+        }
+
+        if (result.error) {
+          const err = document.createElement('pre');
+          err.className = 'py-error';
+          err.textContent = result.error;
+          output.appendChild(err);
+          status.textContent = 'Ejecución finalizada con error.';
+          status.className = 'py-status err';
+        } else {
+          if (!result.stdout.trim() && result.images.length === 0) {
+            const empty = document.createElement('div');
+            empty.className = 'py-loading';
+            empty.textContent = 'Ejecución completada sin salida impresa.';
+            output.appendChild(empty);
+          }
+          status.textContent = 'Ejecutado correctamente en el navegador.';
+          status.className = 'py-status ok';
+        }
+      });
+    });
+  }
+
+  document.addEventListener('astro:page-load', initPyodideRunners);
+</script>
+
+<style>
+  .py-card {
+    margin: 1.65rem 0;
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+    font-family: var(--font-sans);
+    color: var(--code-text);
+  }
+  .py-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    padding: 0.62rem 1rem;
+    background: var(--code-header);
+    border-bottom: 1px solid var(--code-border);
+  }
+  .py-head-left,
+  .py-head-right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .py-dots {
+    display: inline-flex;
+    gap: 5px;
+    margin-right: 0.25rem;
+  }
+  .py-dots i {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    display: block;
+    background: #334155;
+  }
+  .py-dots i:nth-child(1) { background: #f87171; }
+  .py-dots i:nth-child(2) { background: #fbbf24; }
+  .py-dots i:nth-child(3) { background: #34d399; }
+  .py-title {
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: #f1f5f9;
+  }
+  .py-engine {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: #93c5fd;
+    background: rgba(59, 130, 246, 0.16);
+    border: 1px solid rgba(96, 165, 250, 0.3);
+    padding: 0.1rem 0.42rem;
+    border-radius: 999px;
+  }
+  .py-pkg {
+    font-family: var(--font-mono);
+    font-size: 0.67rem;
+    color: #cbd5e1;
+    background: rgba(148, 163, 184, 0.12);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    padding: 0.08rem 0.4rem;
+    border-radius: 5px;
+  }
+  .py-desc {
+    padding: 0.58rem 1rem;
+    font-size: 0.82rem;
+    color: var(--code-muted);
+    border-bottom: 1px solid var(--code-border);
+    background: rgba(255, 255, 255, 0.02);
+  }
+  .py-editor-wrap {
+    padding: 0;
+  }
+  .py-editor {
+    display: block;
+    width: 100%;
+    padding: 0.95rem 1.05rem;
+    background: var(--code-bg);
+    color: #e6edff;
+    border: none;
+    resize: vertical;
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
+    line-height: 1.58;
+    tab-size: 4;
+    outline: none;
+  }
+  .py-editor:focus {
+    box-shadow: inset 0 0 0 1px rgba(96, 165, 250, 0.4);
+  }
+  .py-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    padding: 0.6rem 0.9rem;
+    background: var(--code-header);
+    border-top: 1px solid var(--code-border);
+  }
+  .py-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+  .py-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 0.38rem 0.72rem;
+    border-radius: 7px;
+    border: 1px solid #334155;
+    background: #1e293b;
+    color: #e2e8f0;
+    cursor: pointer;
+    transition: background 0.14s ease, border-color 0.14s ease;
+  }
+  .py-btn:hover {
+    background: #273549;
+    border-color: #475569;
+  }
+  .py-btn-run {
+    background: #059669;
+    border-color: #10b981;
+    color: #ffffff;
+  }
+  .py-btn-run:hover {
+    background: #10b981;
+  }
+  .py-btn-run:disabled {
+    opacity: 0.65;
+    cursor: wait;
+  }
+  .py-status {
+    font-family: var(--font-mono);
+    font-size: 0.71rem;
+    color: var(--code-muted);
+  }
+  .py-status.ok { color: #34d399; }
+  .py-status.busy { color: #fbbf24; }
+  .py-status.err { color: #f87171; }
+  .py-output {
+    border-top: 1px solid var(--code-border);
+    padding: 0.9rem 1rem;
+    background: #080d19;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+  }
+  .py-output[hidden] {
+    display: none;
+  }
+  :global(.py-stdout) {
+    margin: 0 !important;
+    padding: 0.7rem 0.85rem !important;
+    border-radius: 8px;
+    background: #101729 !important;
+    border: 1px solid #1f2b45 !important;
+    color: #d1fae5 !important;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    white-space: pre-wrap;
+    overflow-x: auto;
+  }
+  :global(.py-error) {
+    margin: 0 !important;
+    padding: 0.7rem 0.85rem !important;
+    border-radius: 8px;
+    background: rgba(127, 29, 29, 0.35) !important;
+    border: 1px solid rgba(248, 113, 113, 0.45) !important;
+    color: #fecaca !important;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    white-space: pre-wrap;
+    overflow-x: auto;
+  }
+  :global(.py-plots) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 0.75rem;
+  }
+  :global(.py-plots img) {
+    width: 100%;
+    background: #fff;
+    border-radius: 9px;
+    border: 1px solid #334155;
+    padding: 0.35rem;
+  }
+  :global(.py-loading) {
+    font-size: 0.82rem;
+    color: #93a3c7;
+    font-style: italic;
+  }
+</style>

@@ -1,0 +1,94 @@
+---
+import ReadingLayout from '@/layouts/ReadingLayout.astro';
+import { getCollection, render } from 'astro:content';
+import { AUTHOR } from '@/data/courses';
+
+export async function getStaticPaths() {
+  const writings = await getCollection('writings');
+  return writings.map((entry) => ({
+    params: { slug: entry.id.replace(/\.mdx?$/, '') },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+const slug = entry.id.replace(/\.mdx?$/, '');
+const year = entry.data.date.slice(0, 4);
+const pageUrl = `${AUTHOR.siteUrl}/escritos/${slug}/`;
+const bibtex = `@misc{${entry.data.citationKey},
+  author       = {Osses, Denis},
+  title        = {${entry.data.title}},
+  year         = {${year}},
+  howpublished = {\\url{${pageUrl}}}
+}`;
+---
+
+<ReadingLayout
+  title={`${entry.data.title} — Escritos`}
+  description={entry.data.summary}
+  eyebrow={`${entry.data.date} · ${entry.data.readingTime}`}
+  badge={entry.data.category}
+  badgeVariant="blue"
+  breadcrumbs={[
+    { label: 'Escritos', href: '/escritos/' },
+    { label: entry.data.title },
+  ]}
+  headings={headings}
+>
+  <Content />
+
+  <section class="cite-box" aria-label="Citar este escrito">
+    <div class="cite-head">
+      <strong>Citar este escrito</strong>
+      <button type="button" class="btn btn-secondary btn-sm" data-copy-bib={bibtex}>
+        Copiar BibTeX
+      </button>
+    </div>
+    <pre class="cite-bib">{bibtex}</pre>
+  </section>
+</ReadingLayout>
+
+<script>
+  function initCiteButtons() {
+    document.querySelectorAll<HTMLButtonElement>('[data-copy-bib]').forEach((btn) => {
+      if (btn.dataset.initialized) return;
+      btn.dataset.initialized = 'true';
+      btn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(btn.dataset.copyBib ?? '');
+          const old = btn.textContent;
+          btn.textContent = '¡Copiado! ✓';
+          setTimeout(() => { btn.textContent = old; }, 1500);
+        } catch { /* ignore */ }
+      });
+    });
+  }
+  document.addEventListener('astro:page-load', initCiteButtons);
+</script>
+
+<style>
+  .cite-box {
+    margin-top: 2.6rem;
+    padding: 1.15rem 1.25rem;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    font-family: var(--font-sans);
+  }
+  .cite-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.7rem;
+  }
+  .cite-bib {
+    margin: 0 !important;
+    font-size: 0.78rem !important;
+    padding: 0.85rem 1rem !important;
+    border-radius: var(--radius-sm) !important;
+    background: var(--code-bg) !important;
+    color: var(--code-text) !important;
+  }
+</style>

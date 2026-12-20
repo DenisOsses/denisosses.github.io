@@ -1,0 +1,63 @@
+﻿---
+course: calculo-varias-variables
+unitSlug: unidad-2
+order: 2
+unitLabel: Unidad 2
+title: Límites y Continuidad en Varias Variables
+summary: Existencia de límites en ℝ², evaluación por trayectorias, criterio de coordenadas polares y teoremas de continuidad.
+topics: [Límites en ℝ², Trayectorias, Coordenadas polares, Continuidad]
+hasPyodide: true
+hasInteractive: false
+originalBookUrl: https://denisosses.github.io/CursoMulti/Cap2.html
+originalBookLabel: "CursoMulti · Unidad 2 (Cap2.html)"
+---
+import Callout from '@/components/Callout.astro';
+import PyodideRunner from '@/components/PyodideRunner.astro';
+
+A diferencia de una variable —donde solo existen dos direcciones laterales ($x \to a^-$ y $x \to a^+$)—, en $\mathbb{R}^2$ nos podemos acercar a $(x_0, y_0)$ por **infinitas trayectorias**: rectas, parábolas, curvas cúbicas o espirales.
+
+## Definición e inexistencia por trayectorias
+
+<Callout type="definicion" title="Límite de una función de dos variables">
+Decimos que $\lim_{(x,y)\to(x_0,y_0)} f(x,y) = L$ si para todo $\varepsilon > 0$ existe $\delta > 0$ tal que siempre que $0 < \sqrt{(x-x_0)^2 + (y-y_0)^2} < \delta$, se cumple $|f(x,y) - L| < \varepsilon$.
+</Callout>
+
+<Callout type="intuicion" title="Cómo descartar o demostrar un límite">
+- **Para demostrar que NO existe:** basta encontrar **dos trayectorias** que pasen por $(x_0, y_0)$ y arrojen límites distintos (o una donde el límite dependa de la pendiente $m$).
+- **Para demostrar que SÍ existe:** suele usarse el teorema del acotamiento (sándwich) o el paso a **coordenadas polares** $x = x_0 + r\cos\theta$, $y = y_0 + r\operatorname{sen}\theta$, verificando convergencia **uniforme respecto de $\theta$** cuando $r \to 0^+$.
+</Callout>
+
+## Continuidad
+
+Una función $f$ es continua en $(x_0, y_0)$ si:
+1. $f(x_0, y_0)$ está definida,
+2. $\lim_{(x,y)\to(x_0,y_0)} f(x,y)$ existe, y
+3. $\lim_{(x,y)\to(x_0,y_0)} f(x,y) = f(x_0, y_0)$.
+
+## Laboratorio Python: límites a lo largo de trayectorias
+
+Compara el límite de $f(x,y) = \dfrac{x^2 y}{x^4 + y^2}$ al acercarse al origen por rectas $y = mx$ versus la parábola $y = x^2$.
+
+<PyodideRunner
+  title="Evaluación simbólica de límites por trayectorias"
+  description="Usa SymPy para comprobar cómo un límite puede depender de la curva elegida."
+  packages={['sympy']}
+  code={`import sympy as sp
+
+x, y, m, r, theta = sp.symbols('x y m r theta', real=True, positive=True)
+f = (x**2 * y) / (x**4 + y**2)
+
+lim_recta = sp.limit(f.subs(y, m * x), x, 0)
+lim_parabola = sp.limit(f.subs(y, x**2), x, 0)
+
+print("f(x, y) =", f)
+print("Por rectas y = m*x   ->", lim_recta)
+print("Por parábola y = x²  ->", lim_parabola)
+print("Conclusión: al obtener valores distintos, el límite NO existe en (0, 0).")
+
+# Segundo ejemplo: límite que SÍ existe en polares
+g = (x**2 * y**2) / (x**2 + y**2)
+g_polar = sp.simplify(g.subs({x: r*sp.cos(theta), y: r*sp.sin(theta)}))
+print("\\ng(r, θ) =", g_polar)
+print("Cuando r -> 0+, |g(r, θ)| <= r² -> 0 uniformemente en θ.")`}
+/>

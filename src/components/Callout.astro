@@ -1,0 +1,102 @@
+---
+interface Props {
+  type?: 'definicion' | 'teorema' | 'ejemplo' | 'intuicion' | 'ejercicio';
+  title: string;
+}
+
+const { type = 'definicion', title } = Astro.props;
+
+const labels: Record<string, string> = {
+  definicion: 'Definición',
+  teorema: 'Teorema',
+  ejemplo: 'Ejemplo',
+  intuicion: 'Intuición',
+  ejercicio: 'Ejercicio propuesto',
+};
+
+const badgeLabel = labels[type] ?? 'Nota';
+---
+
+<aside class={`callout callout-${type}`}>
+  <div class="callout-head">
+    <span class="callout-kind">{badgeLabel}</span>
+    <strong class="callout-title">{title}</strong>
+  </div>
+  <div class="callout-body">
+    <slot />
+  </div>
+</aside>
+
+<style>
+  .callout {
+    margin: 1.5rem 0;
+    padding: 1rem 1.2rem 1.05rem;
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    border: 1px solid var(--border);
+    border-left-width: 4px;
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+    font-family: var(--font-serif);
+  }
+  .callout-definicion {
+    border-left-color: var(--blue);
+    background: linear-gradient(90deg, var(--blue-soft) 0%, var(--surface) 22%);
+  }
+  .callout-teorema {
+    border-left-color: var(--coral);
+    background: linear-gradient(90deg, var(--coral-soft) 0%, var(--surface) 22%);
+  }
+  .callout-ejemplo {
+    border-left-color: var(--emerald);
+    background: linear-gradient(90deg, var(--emerald-soft) 0%, var(--surface) 22%);
+  }
+  .callout-intuicion {
+    border-left-color: var(--amber);
+    background: linear-gradient(90deg, var(--amber-soft) 0%, var(--surface) 22%);
+  }
+  .callout-ejercicio {
+    border-left-color: var(--indigo);
+    background: linear-gradient(90deg, var(--indigo-soft) 0%, var(--surface) 22%);
+  }
+
+  .callout-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin-bottom: 0.45rem;
+    font-family: var(--font-sans);
+  }
+  .callout-kind {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 0.14rem 0.48rem;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+  }
+  .callout-definicion .callout-kind { color: var(--blue); border-color: var(--blue-border); }
+  .callout-teorema .callout-kind { color: var(--coral); border-color: var(--coral-border); }
+  .callout-ejemplo .callout-kind { color: var(--emerald); border-color: var(--emerald-border); }
+  .callout-intuicion .callout-kind { color: var(--amber); border-color: var(--amber-border); }
+  .callout-ejercicio .callout-kind { color: var(--indigo); border-color: var(--indigo-border); }
+
+  .callout-title {
+    font-size: 0.98rem;
+    color: var(--text);
+    font-weight: 700;
+  }
+  .callout-body {
+    font-size: 0.98rem;
+    line-height: 1.68;
+    color: var(--text-secondary);
+  }
+  .callout-body :global(> p:first-child) {
+    margin-top: 0;
+  }
+  .callout-body :global(> p:last-child) {
+    margin-bottom: 0;
+  }
+</style>

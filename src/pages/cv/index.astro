@@ -1,0 +1,146 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { AUTHOR, COURSES } from '@/data/courses';
+import { PUBLICATIONS } from '@/data/publications';
+---
+
+<BaseLayout
+  title="Currículum Vitae — Denis Osses"
+  description="Perfil académico, docencia en el Área de Matemáticas (FIC, UAI), innovación educativa y recursos abiertos de Denis Osses."
+>
+  <section class="page-hero">
+    <div class="container cv-hero">
+      <div>
+        <span class="section-eyebrow">Currículum Vitae</span>
+        <h1>{AUTHOR.fullName}</h1>
+        <p>
+          {AUTHOR.department} · {AUTHOR.school}<br />
+          {AUTHOR.institution} · <a href={`mailto:${AUTHOR.email}`}>{AUTHOR.email}</a>
+        </p>
+      </div>
+      <button type="button" class="btn btn-primary no-print" onclick="window.print()">
+        Imprimir / Guardar PDF
+      </button>
+    </div>
+  </section>
+
+  <section class="container cv-body">
+    <div class="card cv-section">
+      <h2>Perfil académico</h2>
+      <p>
+        Profesor del Área de Matemáticas en la Facultad de Ingeniería y Ciencias de la Universidad Adolfo Ibáñez (UAI).
+        Su labor docente se enfoca en el diseño de libros digitales interactivos abiertos que integran rigor matemático,
+        visualización geométrica y programación científica en Python para cursos de ingeniería.
+      </p>
+    </div>
+
+    <div class="card cv-section">
+      <h2>Docencia universitaria</h2>
+      <ul class="cv-courses">
+        {COURSES.map((c) => (
+          <li>
+            <strong>{c.code} · {c.title}</strong>
+            <span>{c.level}{c.integratedBook ? ` — Libro integrado: ${c.integratedBook.name}` : ''}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="card cv-section">
+      <h2>Publicaciones y recursos educativos destacados</h2>
+      <ul class="cv-pubs">
+        {PUBLICATIONS.map((p) => (
+          <li>
+            <strong>{p.year} · {p.title}</strong>
+            <span>{p.venue}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="card cv-section cv-editable">
+      <h2>Formación académica y trayectoria</h2>
+      <p class="cv-hint">
+        Sección lista para completar con tus títulos, grados académicos, años y cargos en <code>src/pages/cv/index.astro</code>.
+      </p>
+      <ul class="cv-placeholder">
+        <li><strong>[Año]</strong> — [Grado / Título], [Institución]</li>
+        <li><strong>[Año – Actualidad]</strong> — {AUTHOR.role}, {AUTHOR.institution}</li>
+      </ul>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .cv-hero {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1rem;
+  }
+  .cv-body {
+    max-width: 880px;
+    padding-bottom: 3rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+  .cv-section {
+    padding: 1.5rem 1.65rem;
+  }
+  .cv-section h2 {
+    font-size: 1.2rem;
+    margin: 0 0 0.85rem;
+    padding-bottom: 0.45rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .cv-section p {
+    margin: 0;
+    color: var(--text-secondary);
+    line-height: 1.65;
+  }
+  .cv-courses,
+  .cv-pubs,
+  .cv-placeholder {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+  .cv-courses li,
+  .cv-pubs li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-bottom: 0.55rem;
+    border-bottom: 1px dashed var(--border);
+    font-size: 0.94rem;
+  }
+  .cv-courses li:last-child,
+  .cv-pubs li:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+  .cv-courses span,
+  .cv-pubs span {
+    color: var(--muted);
+    font-size: 0.86rem;
+  }
+  .cv-editable {
+    border-style: dashed;
+    border-color: var(--border-strong);
+  }
+  .cv-hint {
+    font-size: 0.86rem;
+    color: var(--muted);
+    margin-bottom: 0.75rem !important;
+  }
+  .cv-placeholder li {
+    font-size: 0.92rem;
+    color: var(--text-secondary);
+  }
+</style>

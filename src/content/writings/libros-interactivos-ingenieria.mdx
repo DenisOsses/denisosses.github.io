@@ -1,0 +1,41 @@
+---
+title: "Libros web interactivos en la enseñanza de matemáticas para ingeniería"
+summary: "Reflexiones sobre cómo combinar estética editorial moderna, rigor matemático con LaTeX y ejecución de Python directamente en el navegador mediante WebAssembly."
+date: "2026-12-20"
+category: "Docencia e innovación"
+tags: [Jupyter Book, Pyodide, Astro, Educación en Ingeniería]
+readingTime: "4 min"
+citationKey: osses2026libros
+---
+import Callout from '@/components/Callout.astro';
+import PyodideRunner from '@/components/PyodideRunner.astro';
+
+Al enseñar cursos como **Cálculo en Varias Variables (`MAT203`)** o **Ecuaciones Diferenciales (`MAT208`)**, los estudiantes suelen enfrentarse a una brecha entre las fórmulas estáticas en papel y la experimentación numérica o gráfica que realmente construye intuición.
+
+## Del cuaderno clásico al libro interactivo abierto
+
+Los libros construidos con **Jupyter Book** (`CursoMulti` y `CursoEdo`) resolvieron un primer gran desafío: unificar texto en Markdown, ecuaciones $\LaTeX$ y código Python ejecutable en un repositorio abierto en GitHub. Sin embargo, su plantilla rígida limita la libertad tipográfica y obliga a depender de servicios externos como Binder para ejecutar código.
+
+<Callout type="intuicion" title="La ventaja de WebAssembly (Pyodide)">
+Al ejecutar Python **localmente en el navegador del estudiante** mediante Pyodide, una página estática en GitHub Pages puede ofrecer celdas interactivas sin servidores, sin colas de espera y con descarga bajo demanda: el sitio abre al instante y solo descarga el motor Python cuando el lector hace clic en **Ejecutar**.
+</Callout>
+
+## Un ejemplo mínimo ejecutable aquí mismo
+
+Prueba editar el parámetro `k` o agregar otra función para experimentar directamente desde este artículo:
+
+<PyodideRunner
+  title="Experimento rápido: amortiguamiento exponencial"
+  packages={['numpy', 'matplotlib']}
+  code={`import numpy as np
+import matplotlib.pyplot as plt
+
+t = np.linspace(0, 8, 300)
+fig, ax = plt.subplots(figsize=(6, 3.6))
+for k, col in [(0.2, '#2563eb'), (0.5, '#059669'), (1.0, '#e05a47')]:
+    ax.plot(t, np.exp(-k*t)*np.cos(4*t), lw=2, color=col, label=f'k = {k}')
+ax.set_title('Oscilación amortiguada e^(-kt) cos(4t)')
+ax.grid(alpha=0.25)
+ax.legend()
+plt.show()`}
+/>

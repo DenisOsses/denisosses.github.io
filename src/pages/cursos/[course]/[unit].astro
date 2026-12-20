@@ -1,0 +1,72 @@
+---
+import ReadingLayout from '@/layouts/ReadingLayout.astro';
+import { getCollection, render } from 'astro:content';
+import { getCourseBySlug } from '@/data/courses';
+
+export async function getStaticPaths() {
+  const lessons = await getCollection('lessons');
+  return lessons.map((entry) => ({
+    params: { course: entry.data.course, unit: entry.data.unitSlug },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+const course = getCourseBySlug(entry.data.course)!;
+
+const allLessons = await getCollection('lessons');
+const siblings = allLessons
+  .filter((l) => l.data.course === entry.data.course)
+  .sort((a, b) => a.data.order - b.data.order);
+
+const idx = siblings.findIndex((s) => s.data.unitSlug === entry.data.unitSlug);
+const prevEntry = idx > 0 ? siblings[idx - 1] : undefined;
+const nextEntry = idx < siblings.length - 1 ? siblings[idx + 1] : undefined;
+---
+
+<ReadingLayout
+  title={`${entry.data.title} — ${course.title}`}
+  description={entry.data.summary}
+  eyebrow={`${course.code} · ${entry.data.unitLabel}`}
+  badge={course.shortTitle}
+  badgeVariant={course.accent}
+  breadcrumbs={[
+    { label: 'Cursos', href: '/cursos/' },
+    { label: course.title, href: `/cursos/${course.slug}/` },
+    { label: entry.data.unitLabel },
+  ]}
+  headings={headings}
+  prev={
+    prevEntry
+      ? {
+          label: prevEntry.data.unitLabel,
+          title: prevEntry.data.title,
+          href: `/cursos/${course.slug}/${prevEntry.data.unitSlug}/`,
+        }
+      : undefined
+  }
+  next={
+    nextEntry
+      ? {
+          label: nextEntry.data.unitLabel,
+          title: nextEntry.data.title,
+          href: `/cursos/${course.slug}/${nextEntry.data.unitSlug}/`,
+        }
+      : undefined
+  }
+  siblingUnits={siblings.map((s) => ({
+    label: s.data.unitLabel,
+    title: s.data.title,
+    href: `/cursos/${course.slug}/${s.data.unitSlug}/`,
+    active: s.data.unitSlug === entry.data.unitSlug,
+  }))}
+  courseTitle={course.title}
+  courseHref={`/cursos/${course.slug}/`}
+  originalBookUrl={entry.data.originalBookUrl}
+  originalBookLabel={entry.data.originalBookLabel}
+  hasPyodide={entry.data.hasPyodide}
+  hasInteractive={entry.data.hasInteractive}
+>
+  <Content />
+</ReadingLayout>

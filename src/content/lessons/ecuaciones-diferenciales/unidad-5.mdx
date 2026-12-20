@@ -1,0 +1,49 @@
+﻿---
+course: ecuaciones-diferenciales
+unitSlug: unidad-5
+order: 5
+unitLabel: Unidad 5
+title: Series de Potencias, Frobenius y Ecuación de Bessel
+summary: Soluciones en torno a puntos ordinarios, puntos singulares regulares, Teorema de Frobenius, ecuación indicial y funciones de Bessel de primera y segunda clase.
+topics: [Series de potencias, Puntos ordinarios, Teorema de Frobenius, Ecuación indicial, Funciones de Bessel]
+hasPyodide: true
+hasInteractive: false
+originalBookUrl: https://denisosses.github.io/CursoEdo/Cap5.html
+originalBookLabel: "CursoEdo · Unidad 5 (Cap5.html)"
+---
+import Callout from '@/components/Callout.astro';
+import PyodideRunner from '@/components/PyodideRunner.astro';
+
+Cuando una EDO lineal tiene coeficientes variables —como un sistema masa-resorte con rigidez variable o problemas en simetría cilíndrica—, las soluciones elementales suelen no existir y recurrimos a **series de potencias**.
+
+<Callout type="teorema" title="Teorema de Frobenius y ecuación de Bessel">
+Si $x_0 = 0$ es un **punto singular regular** de $y'' + P(x)y' + Q(x)y = 0$, existe al menos una solución de la forma $y(x) = \sum_{n=0}^\infty c_n x^{n+r}$, donde $r$ satisface la **ecuación indicial**. Un caso célebre es la ecuación de Bessel de orden $\nu$:
+$$
+x^2 y'' + x y' + (x^2 - \nu^2)y = 0.
+$$
+</Callout>
+
+## Laboratorio Python: funciones de Bessel $J_\nu(x)$
+
+<PyodideRunner
+  title="Gráfico de funciones de Bessel de primera clase"
+  description="Evalúa y grafica J₀(x), J₁(x), J₂(x) y J₃(x) con scipy.special.jv."
+  packages={['numpy', 'scipy', 'matplotlib']}
+  code={`import numpy as np
+from scipy.special import jv
+import matplotlib.pyplot as plt
+
+x = np.linspace(0, 16, 400)
+fig, ax = plt.subplots(figsize=(6.5, 4))
+
+for nu, color in [(0, '#2563eb'), (1, '#e05a47'), (2, '#059669'), (3, '#7c3aed')]:
+    ax.plot(x, jv(nu, x), label=f'J_{nu}(x)', color=color, lw=2)
+
+ax.axhline(0, color='#64748b', lw=0.8)
+ax.set_title('Funciones de Bessel de primera clase Jν(x)')
+ax.set_xlabel('x')
+ax.set_ylabel('Jν(x)')
+ax.grid(alpha=0.25)
+ax.legend()
+plt.show()`}
+/>

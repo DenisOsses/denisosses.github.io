@@ -1,0 +1,237 @@
+---
+interface Props {
+  title?: string;
+}
+const { title = 'Sistema Masa-Resorte Forzado: m·y″ + c·y′ + k·y = F₀·cos(ωt)' } = Astro.props;
+---
+
+<div class="viz-card" data-osc-lab>
+  <div class="viz-header">
+    <div class="viz-title">
+      <span class="pill pill-coral">Orden 2</span>
+      <span>{title}</span>
+    </div>
+    <span class="pill pill-emerald" data-osc-regime>Subamortiguado</span>
+  </div>
+
+  <div class="viz-body">
+    <div class="osc-canvases">
+      <div class="viz-canvas-wrap">
+        <div class="osc-label">Respuesta temporal y(t)</div>
+        <canvas width="360" height="240" data-osc-time></canvas>
+      </div>
+      <div class="viz-canvas-wrap">
+        <div class="osc-label">Retrato de fase (y, y′)</div>
+        <canvas width="280" height="240" data-osc-phase></canvas>
+      </div>
+    </div>
+
+    <div class="osc-sliders">
+      <div class="viz-control">
+        <label>Masa m <span class="viz-val" data-val="m">1.0</span></label>
+        <input type="range" min="0.5" max="4.0" step="0.1" value="1.0" data-param="m" />
+      </div>
+      <div class="viz-control">
+        <label>Amortiguamiento c <span class="viz-val" data-val="c">0.4</span></label>
+        <input type="range" min="0.0" max="6.0" step="0.1" value="0.4" data-param="c" />
+      </div>
+      <div class="viz-control">
+        <label>Rigidez k <span class="viz-val" data-val="k">4.0</span></label>
+        <input type="range" min="0.5" max="12.0" step="0.5" value="4.0" data-param="k" />
+      </div>
+      <div class="viz-control">
+        <label>Fuerza F₀ <span class="viz-val" data-val="f0">1.0</span></label>
+        <input type="range" min="0.0" max="3.0" step="0.1" value="1.0" data-param="f0" />
+      </div>
+      <div class="viz-control">
+        <label>Frecuencia ω <span class="viz-val" data-val="w">1.9</span></label>
+        <input type="range" min="0.2" max="5.0" step="0.1" value="1.9" data-param="w" />
+      </div>
+    </div>
+
+    <div class="viz-readout" data-osc-readout></div>
+  </div>
+</div>
+
+<script>
+  function initOscLabs() {
+    document.querySelectorAll<HTMLElement>('[data-osc-lab]').forEach((root) => {
+      if (root.dataset.initialized) return;
+      root.dataset.initialized = 'true';
+
+      const cTime = root.querySelector<HTMLCanvasElement>('[data-osc-time]')!;
+      const cPhase = root.querySelector<HTMLCanvasElement>('[data-osc-phase]')!;
+      const ctxT = cTime.getContext('2d')!;
+      const ctxP = cPhase.getContext('2d')!;
+      const regimeBadge = root.querySelector<HTMLElement>('[data-osc-regime]')!;
+      const readout = root.querySelector<HTMLElement>('[data-osc-readout]')!;
+
+      const ins = {
+        m: root.querySelector<HTMLInputElement>('[data-param="m"]')!,
+        c: root.querySelector<HTMLInputElement>('[data-param="c"]')!,
+        k: root.querySelector<HTMLInputElement>('[data-param="k"]')!,
+        f0: root.querySelector<HTMLInputElement>('[data-param="f0"]')!,
+        w: root.querySelector<HTMLInputElement>('[data-param="w"]')!,
+      };
+      const vals = {
+        m: root.querySelector<HTMLElement>('[data-val="m"]')!,
+        c: root.querySelector<HTMLElement>('[data-val="c"]')!,
+        k: root.querySelector<HTMLElement>('[data-val="k"]')!,
+        f0: root.querySelector<HTMLElement>('[data-val="f0"]')!,
+        w: root.querySelector<HTMLElement>('[data-val="w"]')!,
+      };
+
+      function draw() {
+        const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+        const col = {
+          bg: dark ? '#0e1424' : '#f8f9fe',
+          axis: dark ? 'rgba(148,163,184,0.4)' : 'rgba(18,22,38,0.28)',
+          blue: dark ? '#60a5fa' : '#2563eb',
+          coral: dark ? '#f47a68' : '#e05a47',
+        };
+
+        const m = parseFloat(ins.m.value);
+        const c = parseFloat(ins.c.value);
+        const k = parseFloat(ins.k.value);
+        const f0 = parseFloat(ins.f0.value);
+        const w = parseFloat(ins.w.value);
+
+        vals.m.textContent = m.toFixed(1);
+        vals.c.textContent = c.toFixed(1);
+        vals.k.textContent = k.toFixed(1);
+        vals.f0.textContent = f0.toFixed(1);
+        vals.w.textContent = w.toFixed(1);
+
+        // RK4 integration over t in [0, 20]
+        const tMax = 20, dt = 0.04;
+        const ts: number[] = [], ys: number[] = [], vs: number[] = [];
+        let y = 1.0, v = 0.0, maxY = 1.2, maxV = 1.2;
+
+        const acc = (t: number, yv: number, vv: number) => (f0 * Math.cos(w * t) - c * vv - k * yv) / m;
+
+        for (let t = 0; t <= tMax; t += dt) {
+          ts.push(t); ys.push(y); vs.push(v);
+          if (Math.abs(y) > maxY) maxY = Math.abs(y);
+          if (Math.abs(v) > maxV) maxV = Math.abs(v);
+          const k1y = v, k1v = acc(t, y, v);
+          const k2y = v + 0.5 * dt * k1v, k2v = acc(t + 0.5 * dt, y + 0.5 * dt * k1y, v + 0.5 * dt * k1v);
+          const k3y = v + 0.5 * dt * k2v, k3v = acc(t + 0.5 * dt, y + 0.5 * dt * k2y, v + 0.5 * dt * k2v);
+          const k4y = v + dt * k3v, k4v = acc(t + dt, y + dt * k3y, v + dt * k3v);
+          y += (dt / 6) * (k1y + 2 * k2y + 2 * k3y + k4y);
+          v += (dt / 6) * (k1v + 2 * k2v + 2 * k3v + k4v);
+        }
+
+        // Time plot
+        const Wt = cTime.width, Ht = cTime.height, pt = 22;
+        ctxT.fillStyle = col.bg; ctxT.fillRect(0, 0, Wt, Ht);
+        ctxT.strokeStyle = col.axis; ctxT.lineWidth = 1;
+        ctxT.beginPath();
+        ctxT.moveTo(pt, Ht / 2); ctxT.lineTo(Wt - pt, Ht / 2);
+        ctxT.moveTo(pt, pt); ctxT.lineTo(pt, Ht - pt);
+        ctxT.stroke();
+
+        ctxT.strokeStyle = col.blue; ctxT.lineWidth = 2.2;
+        ctxT.beginPath();
+        const scaleY = (Ht / 2 - pt) / (maxY * 1.12);
+        ts.forEach((t, i) => {
+          const sx = pt + (t / tMax) * (Wt - 2 * pt);
+          const sy = Ht / 2 - ys[i] * scaleY;
+          if (i === 0) ctxT.moveTo(sx, sy);
+          else ctxT.lineTo(sx, sy);
+        });
+        ctxT.stroke();
+
+        // Phase portrait
+        const Wp = cPhase.width, Hp = cPhase.height, pp = 20;
+        ctxP.fillStyle = col.bg; ctxP.fillRect(0, 0, Wp, Hp);
+        ctxP.strokeStyle = col.axis; ctxP.lineWidth = 1;
+        ctxP.beginPath();
+        ctxP.moveTo(pp, Hp / 2); ctxP.lineTo(Wp - pp, Hp / 2);
+        ctxP.moveTo(Wp / 2, pp); ctxP.lineTo(Wp / 2, Hp - pp);
+        ctxP.stroke();
+
+        ctxP.strokeStyle = col.coral; ctxP.lineWidth = 1.8;
+        ctxP.beginPath();
+        const sxP = (Wp / 2 - pp) / (maxY * 1.12);
+        const syP = (Hp / 2 - pp) / (maxV * 1.12);
+        ys.forEach((yv, i) => {
+          const sx = Wp / 2 + yv * sxP;
+          const sy = Hp / 2 - vs[i] * syP;
+          if (i === 0) ctxP.moveTo(sx, sy);
+          else ctxP.lineTo(sx, sy);
+        });
+        ctxP.stroke();
+
+        // Start point
+        ctxP.fillStyle = '#fbbf24';
+        ctxP.beginPath();
+        ctxP.arc(Wp / 2 + ys[0] * sxP, Hp / 2 - vs[0] * syP, 4.5, 0, Math.PI * 2);
+        ctxP.fill();
+
+        // Characteristic roots & regime
+        const disc = c * c - 4 * m * k;
+        const wn = Math.sqrt(k / m);
+        const isRes = f0 > 0 && c < 0.8 && Math.abs(w - wn) < 0.22;
+        let regime = 'Subamortiguado';
+        let rootsText = '';
+        if (Math.abs(disc) < 0.08) {
+          regime = 'Críticamente amortiguado';
+          rootsText = `λ₁ = λ₂ = ${(-c / (2 * m)).toFixed(2)}`;
+        } else if (disc > 0) {
+          regime = 'Sobreamortiguado';
+          const r1 = (-c + Math.sqrt(disc)) / (2 * m);
+          const r2 = (-c - Math.sqrt(disc)) / (2 * m);
+          rootsText = `λ₁ = ${r1.toFixed(2)}, λ₂ = ${r2.toFixed(2)}`;
+        } else {
+          const re = -c / (2 * m);
+          const im = Math.sqrt(-disc) / (2 * m);
+          regime = c === 0 ? 'Armónico simple' : 'Subamortiguado';
+          rootsText = `λ = ${re.toFixed(2)} ± ${im.toFixed(2)}i`;
+        }
+        if (isRes) regime = '¡Cerca de resonancia!';
+        regimeBadge.textContent = regime;
+        regimeBadge.className = `pill ${isRes ? 'pill-coral' : 'pill-emerald'}`;
+
+        readout.innerHTML = `
+          <span>ω₀ = √(k/m) = <strong>${wn.toFixed(2)} rad/s</strong></span>
+          <span>Δ = c² − 4mk = <strong>${disc.toFixed(2)}</strong></span>
+          <span>Raíces: <strong>${rootsText}</strong></span>
+          <span>Amplitud máx: <strong>${maxY.toFixed(2)}</strong></span>
+        `;
+      }
+
+      Object.values(ins).forEach((el) => el.addEventListener('input', draw));
+      window.addEventListener('themechange', draw);
+      draw();
+    });
+  }
+
+  document.addEventListener('astro:page-load', initOscLabs);
+</script>
+
+<style>
+  .osc-canvases {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 0.9rem;
+    margin-bottom: 1rem;
+  }
+  .osc-label {
+    font-family: var(--font-mono);
+    font-size: 0.69rem;
+    color: var(--muted);
+    padding: 0.35rem 0.65rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-subtle);
+  }
+  .osc-sliders {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 0.8rem;
+  }
+  @media (max-width: 680px) {
+    .osc-canvases {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

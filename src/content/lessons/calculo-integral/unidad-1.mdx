@@ -1,0 +1,49 @@
+﻿---
+course: calculo-integral
+unitSlug: unidad-1
+order: 1
+unitLabel: Unidad 1
+title: Sumas de Riemann e Integral Definida
+summary: Construcción geométrica de la integral definida, comparación entre sumas por izquierda, punto medio y trapecios, y verificación con SciPy.
+topics: [Sumas de Riemann, Regla del trapecio, Integral definida, Teorema Fundamental]
+hasPyodide: true
+hasInteractive: true
+---
+import Callout from '@/components/Callout.astro';
+import PyodideRunner from '@/components/PyodideRunner.astro';
+import CalculusLab from '@/components/interactive/CalculusLab.astro';
+
+La integral definida nace como el límite de sumas de Riemann cuando la norma de la partición tiende a cero:
+
+<Callout type="definicion" title="Integral definida de Riemann">
+$$
+\int_a^b f(x)\,dx = \lim_{n \to \infty} \sum_{i=1}^n f(x_i^*)\,\Delta x, \qquad \Delta x = \frac{b-a}{n}.
+$$
+</Callout>
+
+Compara la precisión de las sumas por la **izquierda**, el **punto medio** y la **regla del trapecio** al aumentar $n$.
+
+<CalculusLab mode="integral" />
+
+## Laboratorio Python: convergencia numérica con SciPy
+
+<PyodideRunner
+  title="Comparación de sumas de Riemann con scipy.integrate.quad"
+  description="Estudia cómo decae el error absoluto al duplicar el número de particiones n."
+  packages={['numpy', 'scipy']}
+  code={`import numpy as np
+from scipy.integrate import quad
+
+f = lambda x: x**2 / 4 + 0.6 * np.sin(2*x) + 0.8
+b = 3.0
+exact, _ = quad(f, 0, b)
+print(f"Valor de referencia (quad): {exact:.8f}\\n")
+
+for n in [4, 16, 64, 256]:
+    dx = b / n
+    xl = np.linspace(0, b - dx, n)
+    xm = xl + dx / 2
+    s_left = np.sum(f(xl)) * dx
+    s_mid = np.sum(f(xm)) * dx
+    print(f"n={n:3d} | err izquierda = {abs(exact - s_left):.6f} | err punto medio = {abs(exact - s_mid):.6f}")`}
+/>

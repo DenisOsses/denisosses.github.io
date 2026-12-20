@@ -1,0 +1,47 @@
+﻿---
+course: algebra-lineal
+unitSlug: unidad-1
+order: 1
+unitLabel: Unidad 1
+title: Transformaciones Lineales, Determinante y Valores Propios
+summary: Interpretación geométrica de matrices 2×2, variación del área bajo una transformación lineal, valores y vectores propios.
+topics: [Transformaciones lineales, Determinante, Traza, Valores propios, Vectores propios]
+hasPyodide: true
+hasInteractive: true
+---
+import Callout from '@/components/Callout.astro';
+import PyodideRunner from '@/components/PyodideRunner.astro';
+import LinearTransformLab from '@/components/interactive/LinearTransformLab.astro';
+
+Toda matriz $A \in \mathbb{R}^{2\times 2}$ puede entenderse geométricamente como una transformación lineal del plano que envía los vectores canónicos $\mathbf{e}_1, \mathbf{e}_2$ a las columnas de $A$.
+
+<Callout type="intuicion" title="Qué miden det(A) y los valores propios">
+- $|\det(A)|$ es el **factor de escala de área** del cuadrado unitario. Si $\det(A) < 0$, la transformación invierte la orientación del plano; si $\det(A) = 0$, colapsa el plano a una recta o un punto.
+- Un **vector propio** $\mathbf{v} \neq \mathbf{0}$ mantiene su dirección bajo $A$: $A\mathbf{v} = \lambda \mathbf{v}$.
+</Callout>
+
+<LinearTransformLab />
+
+## Laboratorio Python: descomposición espectral con NumPy
+
+<PyodideRunner
+  title="Determinante, traza y valores/vectores propios"
+  description="Calcula autovalores y autovectores y verifica A·v = λ·v."
+  packages={['numpy']}
+  code={`import numpy as np
+
+A = np.array([[1.2, 0.5],
+              [0.2, 1.0]])
+
+vals, vecs = np.linalg.eig(A)
+print("Matriz A:\\n", A)
+print("det(A) =", round(np.linalg.det(A), 4))
+print("tr(A)  =", round(np.trace(A), 4))
+print("Valores propios:", np.round(vals, 4))
+
+for i in range(len(vals)):
+    v = vecs[:, i]
+    lam = vals[i]
+    err = np.linalg.norm(A @ v - lam * v)
+    print(f"λ{i+1} = {lam:.4f}, v = {np.round(v, 4)}, error ‖Av-λv‖ = {err:.2e}")`}
+/>

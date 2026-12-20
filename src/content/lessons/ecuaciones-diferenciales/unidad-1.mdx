@@ -1,0 +1,65 @@
+﻿---
+course: ecuaciones-diferenciales
+unitSlug: unidad-1
+order: 1
+unitLabel: Unidad 1
+title: EDO de Primer Orden, Análisis Cualitativo y Métodos Numéricos
+summary: Variables separables, ecuaciones lineales, enfriamiento de Newton, ecuación logística, campos direccionales, existencia y unicidad, Euler y Runge-Kutta.
+topics: [Variables separables, Ecuaciones lineales, Modelo logístico, Campos direccionales, Euler y RK4]
+hasPyodide: true
+hasInteractive: true
+originalBookUrl: https://denisosses.github.io/CursoEdo/Cap1.html
+originalBookLabel: "CursoEdo · Unidad 1 (Cap1.html)"
+---
+import Callout from '@/components/Callout.astro';
+import PyodideRunner from '@/components/PyodideRunner.astro';
+import OdeSlopeField from '@/components/interactive/OdeSlopeField.astro';
+
+Las ecuaciones diferenciales ordinarias (EDO) de primer orden describen cómo evoluciona una magnitud $y(x)$ a partir de su razón de cambio instantánea $y' = f(x, y)$.
+
+## Modelos clásicos de primer orden
+
+- **Ley de enfriamiento de Newton:** $\dfrac{dT}{dt} = -k(T - T_a)$.
+- **Crecimiento logístico:** $\dfrac{dP}{dt} = rP\left(1 - \dfrac{P}{K}\right)$, donde $K$ es la capacidad de carga.
+- **EDO lineal de primer orden:** $y' + p(x)y = q(x)$, resuelta mediante el factor integrante $\mu(x) = e^{\int p(x)\,dx}$.
+- **Otras familias clave:** exactas y factores integrantes, homogéneas, Bernoulli y reducción por sustitución lineal $y' = f(ax + by + c)$.
+
+## Análisis cualitativo y métodos numéricos
+
+<Callout type="teorema" title="Existencia y Unicidad (Picard-Lindelöf)">
+Si $f(x, y)$ y $\dfrac{\partial f}{\partial y}(x, y)$ son continuas en un rectángulo $R$ que contiene a $(x_0, y_0)$, entonces existe un intervalo abierto alrededor de $x_0$ donde el problema de valor inicial $y' = f(x, y)$, $y(x_0) = y_0$ posee una **única solución**.
+</Callout>
+
+Explora el campo direccional interactivo y compara la aproximación de **Euler** (paso $h$) contra **Runge-Kutta de orden 4 (RK4)**. Haz clic en cualquier punto del plano para cambiar la condición inicial.
+
+<OdeSlopeField title="Campos direccionales: Euler vs. RK4" />
+
+## Laboratorio Python: solución numérica con `solve_ivp`
+
+<PyodideRunner
+  title="Ecuación logística: exacta vs. numérica (SciPy)"
+  description="Resuelve y' = r·y·(1 - y/K) con solve_ivp para distintas condiciones iniciales."
+  packages={['numpy', 'scipy', 'matplotlib']}
+  code={`import numpy as np
+from scipy.integrate import solve_ivp
+import matplotlib.pyplot as plt
+
+r, K = 1.1, 3.0
+def logistica(t, y):
+    return r * y * (1 - y / K)
+
+t_eval = np.linspace(0, 6, 120)
+fig, ax = plt.subplots(figsize=(6.2, 4))
+
+for y0 in [0.3, 1.0, 2.2, 4.2]:
+    sol = solve_ivp(logistica, (0, 6), [y0], t_eval=t_eval)
+    ax.plot(sol.t, sol.y[0], lw=2, label=f'y(0) = {y0}')
+
+ax.axhline(K, ls='--', color='#059669', lw=1.2, label=f'Equilibrio K = {K}')
+ax.set_xlabel('t')
+ax.set_ylabel('y(t)')
+ax.set_title('Soluciones de la ecuación logística')
+ax.grid(alpha=0.25)
+ax.legend()
+plt.show()`}
+/>

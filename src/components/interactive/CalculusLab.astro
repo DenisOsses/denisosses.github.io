@@ -1,0 +1,318 @@
+---
+interface Props {
+  mode: 'derivative' | 'integral' | 'polynomial';
+  title?: string;
+}
+
+const { mode, title } = Astro.props;
+const defaultTitles = {
+  derivative: 'Derivada: Recta Secante vs. Recta Tangente',
+  integral: 'Sumas de Riemann e Integral Definida',
+  polynomial: 'Explorador de Polinomio Cuadrático ax² + bx + c',
+};
+const badge = {
+  derivative: "f'(x₀)",
+  integral: '∫ f(x) dx',
+  polynomial: 'P(x)',
+}[mode];
+---
+
+<div class="viz-card" data-calc-lab data-mode={mode}>
+  <div class="viz-header">
+    <div class="viz-title">
+      <span class="pill pill-blue">{badge}</span>
+      <span>{title ?? defaultTitles[mode]}</span>
+    </div>
+    {mode === 'integral' && (
+      <div class="viz-seg">
+        <button type="button" class="viz-seg-btn active" data-rule="left">Izquierda</button>
+        <button type="button" class="viz-seg-btn" data-rule="mid">Punto medio</button>
+        <button type="button" class="viz-seg-btn" data-rule="trap">Trapecio</button>
+      </div>
+    )}
+    {mode === 'derivative' && (
+      <div class="viz-seg">
+        <button type="button" class="viz-seg-btn active" data-df="cubic">x³/4 − x</button>
+        <button type="button" class="viz-seg-btn" data-df="sin">sen(x)</button>
+        <button type="button" class="viz-seg-btn" data-df="exp">e^(0.4x)</button>
+      </div>
+    )}
+  </div>
+
+  <div class="viz-body">
+    <div class="viz-grid">
+      <div class="viz-canvas-wrap">
+        <canvas width="500" height="300" data-calc-canvas></canvas>
+      </div>
+      <div class="viz-controls">
+        {mode === 'derivative' && (
+          <>
+            <div class="viz-control">
+              <label>Punto x₀ <span class="viz-val" data-val="x0">1.0</span></label>
+              <input type="range" min="-2.2" max="2.2" step="0.1" value="1.0" data-p="x0" />
+            </div>
+            <div class="viz-control">
+              <label>Incremento Δx <span class="viz-val" data-val="dx">1.20</span></label>
+              <input type="range" min="0.05" max="1.8" step="0.05" value="1.2" data-p="dx" />
+            </div>
+            <p class="viz-note">Observa cómo la recta secante (coral punteada) converge a la recta tangente (azul) cuando Δx → 0.</p>
+          </>
+        )}
+        {mode === 'integral' && (
+          <>
+            <div class="viz-control">
+              <label>Particiones n <span class="viz-val" data-val="n">8</span></label>
+              <input type="range" min="2" max="60" step="1" value="8" data-p="n" />
+            </div>
+            <div class="viz-control">
+              <label>Límite superior b <span class="viz-val" data-val="b">3.0</span></label>
+              <input type="range" min="1.0" max="4.0" step="0.2" value="3.0" data-p="b" />
+            </div>
+            <p class="viz-note">Función: f(x) = x²/4 + 0.6·sen(2x) + 0.8 en [0, b]. Aumenta n para reducir el error.</p>
+          </>
+        )}
+        {mode === 'polynomial' && (
+          <>
+            <div class="viz-control">
+              <label>Coeficiente a <span class="viz-val" data-val="a">1.0</span></label>
+              <input type="range" min="-2.5" max="2.5" step="0.1" value="1.0" data-p="a" />
+            </div>
+            <div class="viz-control">
+              <label>Coeficiente b <span class="viz-val" data-val="b">-1.0</span></label>
+              <input type="range" min="-5.0" max="5.0" step="0.2" value="-1.0" data-p="b" />
+            </div>
+            <div class="viz-control">
+              <label>Término libre c <span class="viz-val" data-val="c">-2.0</span></label>
+              <input type="range" min="-4.0" max="4.0" step="0.2" value="-2.0" data-p="c" />
+            </div>
+            <p class="viz-note">Explora cómo el discriminante Δ = b² − 4ac determina si las raíces son reales o complejas conjugadas.</p>
+          </>
+        )}
+      </div>
+    </div>
+    <div class="viz-readout" data-calc-readout></div>
+  </div>
+</div>
+
+<script>
+  function initCalcLabs() {
+    document.querySelectorAll<HTMLElement>('[data-calc-lab]').forEach((root) => {
+      if (root.dataset.initialized) return;
+      root.dataset.initialized = 'true';
+
+      const mode = root.dataset.mode as 'derivative' | 'integral' | 'polynomial';
+      const canvas = root.querySelector<HTMLCanvasElement>('[data-calc-canvas]')!;
+      const ctx = canvas.getContext('2d')!;
+      const readout = root.querySelector<HTMLElement>('[data-calc-readout]')!;
+
+      let dfKey: 'cubic' | 'sin' | 'exp' = 'cubic';
+      let rule: 'left' | 'mid' | 'trap' = 'left';
+
+      const getVal = (k: string) => parseFloat(root.querySelector<HTMLInputElement>(`[data-p="${k}"]`)!.value);
+      const setLabel = (k: string, t: string) => { root.querySelector(`[data-val="${k}"]`)!.textContent = t; };
+
+      const drawAxes = (W: number, H: number, pad: number, xMin: number, xMax: number, yMin: number, yMax: number, col: any) => {
+        const toX = (x: number) => pad + ((x - xMin) / (xMax - xMin)) * (W - 2 * pad);
+        const toY = (y: number) => H - pad - ((y - yMin) / (yMax - yMin)) * (H - 2 * pad);
+        ctx.fillStyle = col.bg; ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = col.grid; ctx.lineWidth = 1;
+        for (let gx = Math.ceil(xMin); gx <= xMax; gx++) {
+          ctx.beginPath(); ctx.moveTo(toX(gx), pad); ctx.lineTo(toX(gx), H - pad); ctx.stroke();
+        }
+        for (let gy = Math.ceil(yMin); gy <= yMax; gy++) {
+          ctx.beginPath(); ctx.moveTo(pad, toY(gy)); ctx.lineTo(W - pad, toY(gy)); ctx.stroke();
+        }
+        ctx.strokeStyle = col.axis; ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        if (yMin <= 0 && yMax >= 0) { ctx.moveTo(pad, toY(0)); ctx.lineTo(W - pad, toY(0)); }
+        if (xMin <= 0 && xMax >= 0) { ctx.moveTo(toX(0), pad); ctx.lineTo(toX(0), H - pad); }
+        ctx.stroke();
+        return { toX, toY };
+      };
+
+      function draw() {
+        const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+        const col = {
+          bg: dark ? '#0e1424' : '#f8f9fe',
+          grid: dark ? 'rgba(148,163,184,0.14)' : 'rgba(18,22,38,0.08)',
+          axis: dark ? 'rgba(148,163,184,0.45)' : 'rgba(18,22,38,0.32)',
+          blue: dark ? '#60a5fa' : '#2563eb',
+          coral: dark ? '#f47a68' : '#e05a47',
+          emerald: dark ? '#34d399' : '#059669',
+          text: dark ? '#cbd5e1' : '#334155',
+        };
+        const W = canvas.width, H = canvas.height, pad = 28;
+
+        if (mode === 'derivative') {
+          const x0 = getVal('x0'), dx = getVal('dx');
+          setLabel('x0', x0.toFixed(1));
+          setLabel('dx', dx.toFixed(2));
+
+          const fn = (x: number) =>
+            dfKey === 'cubic' ? (x * x * x) / 4 - x : dfKey === 'sin' ? Math.sin(x) : Math.exp(0.4 * x) - 1;
+          const df = (x: number) =>
+            dfKey === 'cubic' ? (3 * x * x) / 4 - 1 : dfKey === 'sin' ? Math.cos(x) : 0.4 * Math.exp(0.4 * x);
+
+          const { toX, toY } = drawAxes(W, H, pad, -3, 3.6, -2.5, 3.5, col);
+          ctx.strokeStyle = col.text; ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          for (let i = 0; i <= 160; i++) {
+            const x = -3 + (i / 160) * 6.6;
+            const y = fn(x);
+            if (i === 0) ctx.moveTo(toX(x), toY(y));
+            else ctx.lineTo(toX(x), toY(y));
+          }
+          ctx.stroke();
+
+          const y0 = fn(x0), y1 = fn(x0 + dx);
+          const mSec = (y1 - y0) / dx;
+          const mTan = df(x0);
+
+          // Tangent line
+          ctx.strokeStyle = col.blue; ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(toX(x0 - 2.2), toY(y0 + mTan * -2.2));
+          ctx.lineTo(toX(x0 + 2.2), toY(y0 + mTan * 2.2));
+          ctx.stroke();
+
+          // Secant line
+          ctx.save();
+          ctx.setLineDash([6, 4]);
+          ctx.strokeStyle = col.coral; ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(toX(x0 - 2.0), toY(y0 + mSec * -2.0));
+          ctx.lineTo(toX(x0 + dx + 1.5), toY(y1 + mSec * 1.5));
+          ctx.stroke();
+          ctx.restore();
+
+          // Points
+          ctx.fillStyle = col.blue; ctx.beginPath(); ctx.arc(toX(x0), toY(y0), 5.5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = col.coral; ctx.beginPath(); ctx.arc(toX(x0 + dx), toY(y1), 5, 0, Math.PI * 2); ctx.fill();
+
+          readout.innerHTML = `
+            <span>m<sub>sec</sub> = <strong style="color:var(--coral)">${mSec.toFixed(4)}</strong></span>
+            <span>f'(x₀) = <strong style="color:var(--blue)">${mTan.toFixed(4)}</strong></span>
+            <span>|Diferencia| = <strong>${Math.abs(mSec - mTan).toFixed(4)}</strong></span>
+          `;
+        } else if (mode === 'integral') {
+          const n = Math.round(getVal('n')), b = getVal('b');
+          setLabel('n', String(n));
+          setLabel('b', b.toFixed(1));
+          const f = (x: number) => (x * x) / 4 + 0.6 * Math.sin(2 * x) + 0.8;
+          const F = (x: number) => (x * x * x) / 12 - 0.3 * Math.cos(2 * x) + 0.8 * x;
+          const exact = F(b) - F(0);
+          const { toX, toY } = drawAxes(W, H, pad, -0.2, 4.2, 0, 5.2, col);
+          const dx = b / n;
+          let approx = 0;
+
+          for (let i = 0; i < n; i++) {
+            const xL = i * dx, xR = (i + 1) * dx;
+            ctx.fillStyle = dark ? 'rgba(52,211,153,0.22)' : 'rgba(5,150,105,0.18)';
+            ctx.strokeStyle = col.emerald;
+            ctx.lineWidth = 1;
+            if (rule === 'trap') {
+              const yL = f(xL), yR = f(xR);
+              approx += 0.5 * (yL + yR) * dx;
+              ctx.beginPath();
+              ctx.moveTo(toX(xL), toY(0)); ctx.lineTo(toX(xL), toY(yL));
+              ctx.lineTo(toX(xR), toY(yR)); ctx.lineTo(toX(xR), toY(0));
+              ctx.closePath(); ctx.fill(); ctx.stroke();
+            } else {
+              const sample = rule === 'left' ? xL : (xL + xR) / 2;
+              const yS = f(sample);
+              approx += yS * dx;
+              const rx = toX(xL), rw = toX(xR) - rx;
+              const ry = toY(yS), rh = toY(0) - ry;
+              ctx.fillRect(rx, ry, rw, rh);
+              ctx.strokeRect(rx, ry, rw, rh);
+            }
+          }
+
+          ctx.strokeStyle = col.blue; ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          for (let i = 0; i <= 140; i++) {
+            const x = (i / 140) * 4.1;
+            if (i === 0) ctx.moveTo(toX(x), toY(f(x)));
+            else ctx.lineTo(toX(x), toY(f(x)));
+          }
+          ctx.stroke();
+
+          readout.innerHTML = `
+            <span>Aproximación (n=${n}) = <strong style="color:var(--emerald)">${approx.toFixed(4)}</strong></span>
+            <span>Exacta = <strong style="color:var(--blue)">${exact.toFixed(4)}</strong></span>
+            <span>Error = <strong style="color:var(--coral)">${Math.abs(exact - approx).toFixed(4)}</strong></span>
+          `;
+        } else {
+          const a = getVal('a'), b = getVal('b'), c = getVal('c');
+          setLabel('a', a.toFixed(1));
+          setLabel('b', b.toFixed(1));
+          setLabel('c', c.toFixed(1));
+          const { toX, toY } = drawAxes(W, H, pad, -5, 5, -5, 6, col);
+
+          ctx.strokeStyle = col.blue; ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          for (let i = 0; i <= 160; i++) {
+            const x = -5 + (i / 160) * 10;
+            const y = a * x * x + b * x + c;
+            if (i === 0) ctx.moveTo(toX(x), toY(y));
+            else ctx.lineTo(toX(x), toY(y));
+          }
+          ctx.stroke();
+
+          const disc = b * b - 4 * a * c;
+          let rootsMsg = '';
+          if (Math.abs(a) < 0.05) {
+            rootsMsg = Math.abs(b) > 0.05 ? `Lineal: x = ${(-c / b).toFixed(2)}` : 'Constante';
+          } else {
+            const vx = -b / (2 * a);
+            const vy = a * vx * vx + b * vx + c;
+            ctx.fillStyle = '#fbbf24';
+            ctx.beginPath(); ctx.arc(toX(vx), toY(vy), 5, 0, Math.PI * 2); ctx.fill();
+
+            if (disc >= 0) {
+              const r1 = (-b - Math.sqrt(disc)) / (2 * a);
+              const r2 = (-b + Math.sqrt(disc)) / (2 * a);
+              rootsMsg = `x₁ = ${r1.toFixed(2)}, x₂ = ${r2.toFixed(2)}`;
+              [r1, r2].forEach((r) => {
+                ctx.fillStyle = col.coral;
+                ctx.beginPath(); ctx.arc(toX(r), toY(0), 5.5, 0, Math.PI * 2); ctx.fill();
+              });
+            } else {
+              rootsMsg = `Complejas: ${(-b / (2 * a)).toFixed(2)} ± ${(Math.sqrt(-disc) / Math.abs(2 * a)).toFixed(2)}i`;
+            }
+          }
+
+          readout.innerHTML = `
+            <span>P(x) = <strong>${a.toFixed(1)}x² + (${b.toFixed(1)})x + (${c.toFixed(1)})</strong></span>
+            <span>Δ = <strong>${disc.toFixed(2)}</strong></span>
+            <span>Raíces: <strong>${rootsMsg}</strong></span>
+          `;
+        }
+      }
+
+      root.querySelectorAll<HTMLButtonElement>('[data-df]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          root.querySelectorAll('[data-df]').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          dfKey = btn.dataset.df as any;
+          draw();
+        });
+      });
+
+      root.querySelectorAll<HTMLButtonElement>('[data-rule]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          root.querySelectorAll('[data-rule]').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          rule = btn.dataset.rule as any;
+          draw();
+        });
+      });
+
+      root.querySelectorAll<HTMLInputElement>('input[type="range"]').forEach((el) => el.addEventListener('input', draw));
+      window.addEventListener('themechange', draw);
+      draw();
+    });
+  }
+
+  document.addEventListener('astro:page-load', initCalcLabs);
+</script>

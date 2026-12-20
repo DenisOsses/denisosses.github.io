@@ -1,0 +1,76 @@
+﻿---
+course: calculo-varias-variables
+unitSlug: unidad-1
+order: 1
+unitLabel: Unidad 1
+title: Funciones de Varias Variables, Curvas de Nivel y Superficies
+summary: Dominio, recorrido, gráfico, curvas de nivel, trazas y clasificación de superficies cuádricas y cilíndricas en ℝ³.
+topics: [Dominio y recorrido, Curvas de nivel, Trazas, Superficies cuádricas, Superficies de nivel]
+hasPyodide: true
+hasInteractive: true
+originalBookUrl: https://denisosses.github.io/CursoMulti/Cap1.html
+originalBookLabel: "CursoMulti · Unidad 1 (Cap1.html)"
+---
+import Callout from '@/components/Callout.astro';
+import PyodideRunner from '@/components/PyodideRunner.astro';
+import MultivariableVisualizer from '@/components/interactive/MultivariableVisualizer.astro';
+
+En el cálculo de varias variables extendemos el estudio de funciones $f : D \subseteq \mathbb{R} \to \mathbb{R}$ hacia campos escalares $f : D \subseteq \mathbb{R}^n \to \mathbb{R}$. Para $n = 2$, el gráfico es una **superficie** en el espacio tridimensional $\mathbb{R}^3$.
+
+## Funciones, dominio y gráfico
+
+<Callout type="definicion" title="Función escalar de dos variables">
+Una función real de dos variables asigna a cada par ordenado $(x,y) \in D \subseteq \mathbb{R}^2$ un único número real $z = f(x,y)$. Su **gráfico** es el conjunto de puntos:
+$$
+\operatorname{Gr}(f) = \{(x,y,z) \in \mathbb{R}^3 : (x,y) \in D,\; z = f(x,y)\}.
+$$
+</Callout>
+
+Para visualizar la forma de una superficie sin depender únicamente de un dibujo 3D, empleamos dos herramientas complementarias:
+- **Curvas de nivel:** $C_k = \{(x,y) \in D : f(x,y) = k\}$, es decir, la proyección sobre el plano $xy$ de la intersección entre la superficie y el plano horizontal $z = k$.
+- **Trazas:** cortes de la superficie con planos coordenados ($x=0$, $y=0$, $z=0$) o planos paralelos a ellos.
+
+## Exploración interactiva
+
+Usa los controles para cambiar de superficie (paraboloide, silla de montar, ondas o gaussiana), variar los parámetros $a$ y $b$, y observar simultáneamente sus curvas de nivel y su forma en 3D.
+
+<MultivariableVisualizer title="Superficies y curvas de nivel en tiempo real" />
+
+## Superficies cuádricas principales
+
+| Superficie | Ecuación canónica | Trazas características |
+| :--- | :--- | :--- |
+| Paraboloide elíptico | $\frac{z}{c} = \frac{x^2}{a^2} + \frac{y^2}{b^2}$ | Elipses en $z=k$, parábolas en $x=0$ e $y=0$ |
+| Paraboloide hiperbólico (silla) | $\frac{z}{c} = \frac{x^2}{a^2} - \frac{y^2}{b^2}$ | Hipérbolas en $z=k$, parábolas de concavidad opuesta |
+| Elipsoide | $\frac{x^2}{a^2} + \frac{y^2}{b^2} + \frac{z^2}{c^2} = 1$ | Elipses en todos los planos coordenados |
+| Hiperboloide de una hoja | $\frac{x^2}{a^2} + \frac{y^2}{b^2} - \frac{z^2}{c^2} = 1$ | Elipses horizontales e hipérbolas verticales |
+
+## Laboratorio Python: curvas de nivel con Matplotlib
+
+Modifica la función `f(X, Y)` en la celda inferior y presiona **Ejecutar** para generar tu propio mapa de contorno.
+
+<PyodideRunner
+  title="Mapa de contorno y curvas de nivel"
+  description="Calcula una malla 2D con NumPy y grafica curvas de nivel etiquetadas."
+  packages={['numpy', 'matplotlib']}
+  code={`import numpy as np
+import matplotlib.pyplot as plt
+
+x = np.linspace(-3, 3, 200)
+y = np.linspace(-3, 3, 200)
+X, Y = np.meshgrid(x, y)
+
+# Cambia la función para explorar otras superficies:
+Z = X**2 - Y**2
+
+fig, ax = plt.subplots(figsize=(6, 4.5))
+cf = ax.contourf(X, Y, Z, levels=16, cmap='RdBu_r', alpha=0.85)
+cs = ax.contour(X, Y, Z, levels=16, colors='#1e293b', linewidths=0.7)
+ax.clabel(cs, inline=True, fontsize=8, fmt='%.1f')
+fig.colorbar(cf, ax=ax, label='f(x, y)')
+ax.set_title('Curvas de nivel de f(x, y) = x² - y²')
+ax.set_xlabel('x')
+ax.set_ylabel('y')
+ax.set_aspect('equal')
+plt.show()`}
+/>

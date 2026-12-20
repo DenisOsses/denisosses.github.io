@@ -1,0 +1,42 @@
+﻿---
+course: algebra
+unitSlug: unidad-1
+order: 1
+unitLabel: Unidad 1
+title: Polinomios, Raíces y Factorización
+summary: Discriminante cuadrático, Teorema Fundamental del Álgebra, factorización simbólica y visualización interactiva de raíces reales y complejas.
+topics: [Polinomios, Discriminante, Raíces complejas, Factorización]
+hasPyodide: true
+hasInteractive: true
+---
+import Callout from '@/components/Callout.astro';
+import PyodideRunner from '@/components/PyodideRunner.astro';
+import CalculusLab from '@/components/interactive/CalculusLab.astro';
+
+El estudio de los polinomios conecta el álgebra elemental con el análisis de funciones, la resolución de ecuaciones características en EDO y el cálculo de valores propios en Álgebra Lineal.
+
+<Callout type="teorema" title="Teorema Fundamental del Álgebra">
+Todo polinomio no constante $P(x) = a_n x^n + \dots + a_1 x + a_0$ de grado $n \ge 1$ con coeficientes complejos posee exactamente $n$ raíces en $\mathbb{C}$ (contadas con multiplicidad).
+</Callout>
+
+Mueve los deslizadores para explorar cómo el discriminante $\Delta = b^2 - 4ac$ cambia el vértice y las raíces de la parábola $P(x) = ax^2 + bx + c$.
+
+<CalculusLab mode="polynomial" />
+
+## Laboratorio Python: factorización y raíces con SymPy
+
+<PyodideRunner
+  title="Factorización simbólica y raíces complejas"
+  description="Factoriza polinomios y calcula todas sus raíces exactas en ℚ y ℂ."
+  packages={['sympy']}
+  code={`import sympy as sp
+
+x = sp.Symbol('x')
+P = x**4 - 5*x**2 + 4
+Q = x**3 - 1
+
+print("P(x) factorizado:", sp.factor(P))
+print("Raíces de P(x):  ", sp.solve(P, x))
+print("\\nQ(x) factorizado:", sp.factor(Q))
+print("Raíces complejas:", sp.solve(Q, x))`}
+/>

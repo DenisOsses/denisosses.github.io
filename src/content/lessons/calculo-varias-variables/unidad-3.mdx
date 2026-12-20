@@ -1,0 +1,82 @@
+﻿---
+course: calculo-varias-variables
+unitSlug: unidad-3
+order: 3
+unitLabel: Unidad 3
+title: Derivadas Parciales, Plano Tangente, Diferenciabilidad y Gradiente
+summary: Interpretación geométrica de las derivadas parciales, aproximación lineal, regla de la cadena, Clairaut, función implícita y derivada direccional.
+topics: [Derivadas parciales, Plano tangente, Regla de la cadena, Teorema de Clairaut, Gradiente]
+hasPyodide: true
+hasInteractive: true
+originalBookUrl: https://denisosses.github.io/CursoMulti/Cap3.html
+originalBookLabel: "CursoMulti · Unidad 3 (Cap3.html)"
+---
+import Callout from '@/components/Callout.astro';
+import PyodideRunner from '@/components/PyodideRunner.astro';
+import MultivariableVisualizer from '@/components/interactive/MultivariableVisualizer.astro';
+
+Las derivadas parciales miden la razón de cambio instantánea de $f(x,y)$ al variar una sola coordenada manteniendo fijas las demás. Reunidas en el **vector gradiente** $\nabla f$, determinan la dirección de máximo crecimiento y el plano tangente a la superficie.
+
+## Gradiente y derivada direccional
+
+<Callout type="teorema" title="Cálculo de la derivada direccional">
+Si $f$ es diferenciable en $(x_0, y_0)$ y $\mathbf{u} = (u_1, u_2)$ es un vector unitario ($\|\mathbf{u}\| = 1$), entonces:
+$$
+D_{\mathbf{u}} f(x_0, y_0) = \nabla f(x_0, y_0) \cdot \mathbf{u},
+$$
+donde $\nabla f = \left(\dfrac{\partial f}{\partial x}, \dfrac{\partial f}{\partial y}\right)$. En consecuencia:
+- El valor **máximo** de $D_{\mathbf{u}} f$ es $\|\nabla f(x_0, y_0)\|$, alcanzado en la dirección de $\nabla f$.
+- $\nabla f(x_0, y_0)$ es **perpendicular** a la curva de nivel que pasa por $(x_0, y_0)$.
+</Callout>
+
+## Plano tangente y aproximación lineal
+
+La ecuación cartesiana del plano tangente a $z = f(x,y)$ en $(x_0, y_0, z_0)$ es:
+$$
+z = f(x_0, y_0) + f_x(x_0, y_0)(x - x_0) + f_y(x_0, y_0)(y - y_0).
+$$
+
+Mueve los deslizadores de $x_0$ y $y_0$ para observar cómo cambia el **plano tangente dorado** sobre la superficie y el **vector gradiente** perpendicular a las curvas de nivel.
+
+<MultivariableVisualizer title="Gradiente y plano tangente interactivos" />
+
+## Regla de la cadena y Teorema de Clairaut
+
+Si $f$ tiene derivadas parciales de segundo orden continuas en un abierto, entonces las derivadas cruzadas coinciden:
+$$
+\frac{\partial^2 f}{\partial x\,\partial y} = \frac{\partial^2 f}{\partial y\,\partial x}.
+$$
+
+## Laboratorio Python: gradiente y derivada direccional con SymPy
+
+<PyodideRunner
+  title="Cálculo simbólico de derivadas parciales y gradiente"
+  description="Calcula ∂f/∂x, ∂f/∂y, verifica Clairaut y obtiene el plano tangente en un punto."
+  packages={['sympy']}
+  code={`import sympy as sp
+
+x, y = sp.symbols('x y')
+f = x**2 * sp.sin(y) + sp.exp(x * y)
+
+fx = sp.diff(f, x)
+fy = sp.diff(f, y)
+fxy = sp.diff(fx, y)
+fyx = sp.diff(fy, x)
+
+p = {x: 1, y: 0}
+z0 = f.subs(p)
+grad_p = (fx.subs(p), fy.subs(p))
+
+print("f(x, y)  =", f)
+print("∂f/∂x    =", fx)
+print("∂f/∂y    =", fy)
+print("¿Clairaut f_xy == f_yx?:", sp.simplify(fxy - fyx) == 0)
+print(f"Punto (1, 0): f = {z0}, ∇f = {grad_p}")
+print(f"Plano tangente: z = {z0} + ({grad_p[0]})(x - 1) + ({grad_p[1]})y")
+
+# Derivada direccional en dirección v = (3, 4)
+v = sp.Matrix([3, 4])
+u = v / v.norm()
+Du = sp.Matrix(grad_p).dot(u)
+print("D_u f en (1, 0) hacia (3, 4):", Du)`}
+/>

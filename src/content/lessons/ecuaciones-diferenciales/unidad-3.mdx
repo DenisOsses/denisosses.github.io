@@ -1,0 +1,63 @@
+﻿---
+course: ecuaciones-diferenciales
+unitSlug: unidad-3
+order: 3
+unitLabel: Unidad 3
+title: Sistemas de Ecuaciones Diferenciales y Sistemas Autónomos
+summary: Sistemas lineales homogéneos, valores propios reales, repetidos y complejos, retrato de fase, sistemas autónomos y modelos de competencia entre especies.
+topics: [Sistemas lineales, Valores propios, Retrato de fase, Sistemas autónomos, Competencia de especies]
+hasPyodide: true
+hasInteractive: true
+originalBookUrl: https://denisosses.github.io/CursoEdo/Cap3.html
+originalBookLabel: "CursoEdo · Unidad 3 (Cap3.html)"
+---
+import Callout from '@/components/Callout.astro';
+import PyodideRunner from '@/components/PyodideRunner.astro';
+import LinearTransformLab from '@/components/interactive/LinearTransformLab.astro';
+
+Un sistema lineal homogéneo de primer orden $\mathbf{x}' = A\mathbf{x}$ se entiende completamente a través de los **valores y vectores propios** de la matriz $A$:
+
+- **Reales y distintos de igual signo:** nodo (atractor si $<0$, repulsor si $>0$).
+- **Reales de signo opuesto:** punto silla (inestable).
+- **Complejos conjugados $\alpha \pm i\beta$:** centro si $\alpha = 0$, espiral estable si $\alpha < 0$ o inestable si $\alpha > 0$.
+
+<LinearTransformLab title="Explorador geométrico de la matriz A y sus valores propios" />
+
+<Callout type="ejemplo" title="Conexión con sistemas de mezcla y poblaciones">
+En `CursoEdo` Unidad 3 se aplican estos métodos tanto a sistemas de estanques interconectados como a modelos no lineales de competencia entre dos especies, linealizando alrededor de cada punto de equilibrio.
+</Callout>
+
+## Laboratorio Python: retrato de fase con `streamplot`
+
+<PyodideRunner
+  title="Retrato de fase de un sistema lineal x' = Ax"
+  description="Modifica la matriz A para visualizar nodos, sillas, centros y espirales."
+  packages={['numpy', 'matplotlib']}
+  code={`import numpy as np
+import matplotlib.pyplot as plt
+
+# Prueba distintas matrices A:
+# Espiral estable: [[-0.3, -1.0], [1.0, -0.3]]
+# Punto silla:     [[1.0, 0.5], [0.5, -1.0]]
+A = np.array([[-0.3, -1.0],
+              [ 1.0, -0.3]])
+
+eigs = np.linalg.eigvals(A)
+print("Valores propios:", eigs)
+
+x = np.linspace(-3, 3, 28)
+y = np.linspace(-3, 3, 28)
+X, Y = np.meshgrid(x, y)
+U = A[0, 0]*X + A[0, 1]*Y
+V = A[1, 0]*X + A[1, 1]*Y
+
+fig, ax = plt.subplots(figsize=(5.5, 5))
+speed = np.hypot(U, V)
+ax.streamplot(X, Y, U, V, color=speed, cmap='viridis', density=1.2)
+ax.plot(0, 0, 'o', color='#e05a47', ms=8)
+ax.set_title('Retrato de fase de x\' = A x')
+ax.set_xlabel('x₁')
+ax.set_ylabel('x₂')
+ax.set_aspect('equal')
+plt.show()`}
+/>

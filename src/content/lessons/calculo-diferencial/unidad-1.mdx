@@ -1,0 +1,58 @@
+﻿---
+course: calculo-diferencial
+unitSlug: unidad-1
+order: 1
+unitLabel: Unidad 1
+title: Límites, Derivada e Interpretación Geométrica
+summary: Definición de derivada como límite de razones de cambio promedio, recta tangente, aproximación lineal y cálculo simbólico en Python.
+topics: [Límites, Derivada, Recta secante, Recta tangente, Aproximación lineal]
+hasPyodide: true
+hasInteractive: true
+---
+import Callout from '@/components/Callout.astro';
+import PyodideRunner from '@/components/PyodideRunner.astro';
+import CalculusLab from '@/components/interactive/CalculusLab.astro';
+
+La derivada formaliza el concepto de **razón de cambio instantánea** y geométricamente representa la pendiente de la recta tangente al gráfico de $f$ en un punto $x_0$.
+
+<Callout type="definicion" title="Derivada en un punto">
+Si el límite existe, la derivada de $f$ en $x_0$ se define como:
+$$
+f'(x_0) = \lim_{\Delta x \to 0} \frac{f(x_0 + \Delta x) - f(x_0)}{\Delta x}.
+$$
+</Callout>
+
+Reduce el incremento $\Delta x$ en el gráfico interactivo y observa cómo la recta secante (coral) se funde con la recta tangente (azul).
+
+<CalculusLab mode="derivative" />
+
+## Laboratorio Python: derivada y recta tangente
+
+<PyodideRunner
+  title="Derivación simbólica y gráfico de la recta tangente"
+  description="Calcula f'(x) con SymPy y grafica f(x) junto a su tangente en x₀ = 1."
+  packages={['sympy', 'numpy', 'matplotlib']}
+  code={`import sympy as sp
+import numpy as np
+import matplotlib.pyplot as plt
+
+x = sp.Symbol('x')
+f_expr = x**3 / 4 - x
+df_expr = sp.diff(f_expr, x)
+
+x0 = 1.0
+y0 = float(f_expr.subs(x, x0))
+m = float(df_expr.subs(x, x0))
+print(f"f(x) = {f_expr},  f'(x) = {df_expr}")
+print(f"Tangente en x0={x0}: y = {y0:.2f} + ({m:.2f})(x - {x0})")
+
+f_num = sp.lambdify(x, f_expr, 'numpy')
+xs = np.linspace(-3, 3, 300)
+fig, ax = plt.subplots(figsize=(6, 4))
+ax.plot(xs, f_num(xs), lw=2, color='#1e293b', label='f(x)')
+ax.plot(xs, y0 + m*(xs - x0), lw=2, ls='--', color='#2563eb', label='Recta tangente')
+ax.plot(x0, y0, 'o', color='#e05a47', ms=8)
+ax.grid(alpha=0.25)
+ax.legend()
+plt.show()`}
+/>

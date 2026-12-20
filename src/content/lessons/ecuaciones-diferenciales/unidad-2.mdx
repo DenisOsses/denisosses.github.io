@@ -1,0 +1,63 @@
+﻿---
+course: ecuaciones-diferenciales
+unitSlug: unidad-2
+order: 2
+unitLabel: Unidad 2
+title: EDO de Orden Superior y Sistemas Masa-Resorte
+summary: Coeficientes constantes, sistemas masa-resorte libres y forzados, resonancia, Wronskiano, reducción de orden, variación de parámetros y Cauchy-Euler.
+topics: [Orden superior, Masa-resorte, Resonancia, Wronskiano, Variación de parámetros, Cauchy-Euler]
+hasPyodide: true
+hasInteractive: true
+originalBookUrl: https://denisosses.github.io/CursoEdo/Cap2.html
+originalBookLabel: "CursoEdo · Unidad 2 (Cap2.html)"
+---
+import Callout from '@/components/Callout.astro';
+import PyodideRunner from '@/components/PyodideRunner.astro';
+import HarmonicOscillator from '@/components/interactive/HarmonicOscillator.astro';
+
+Las EDO lineales de segundo orden modelan vibraciones mecánicas, circuitos RLC y fenómenos ondulatorios. El prototipo fundamental es el sistema masa-resorte amortiguado y forzado:
+$$
+m y'' + c y' + k y = F_0 \cos(\omega t).
+$$
+
+## Regímenes de amortiguamiento y resonancia
+
+La ecuación característica asociada a la parte homogénea es $m\lambda^2 + c\lambda + k = 0$, con discriminante $\Delta = c^2 - 4mk$:
+- $\Delta > 0$: **sobreamortiguado** (dos raíces reales distintas).
+- $\Delta = 0$: **críticamente amortiguado** (raíz real repetida).
+- $\Delta < 0$: **subamortiguado** (raíces complejas conjugadas, oscilaciones decrecientes).
+
+<Callout type="intuicion" title="Resonancia mecánica">
+Cuando el amortiguamiento $c$ es pequeño y la frecuencia externa $\omega$ se aproxima a la frecuencia natural $\omega_0 = \sqrt{k/m}$, la amplitud de la solución particular crece drásticamente. Pruébalo ajustando $\omega$ en el simulador inferior.
+</Callout>
+
+<HarmonicOscillator title="Simulador interactivo masa-resorte forzado" />
+
+## Laboratorio Python: solución simbólica y resonancia
+
+<PyodideRunner
+  title="Resolución simbólica con SymPy (dsolve)"
+  description="Resuelve una EDO de segundo orden con amortiguamiento débil y grafícala."
+  packages={['sympy', 'numpy', 'matplotlib']}
+  code={`import sympy as sp
+import numpy as np
+import matplotlib.pyplot as plt
+
+t = sp.Symbol('t', real=True, nonnegative=True)
+y = sp.Function('y')
+
+# Caso no amortiguado cerca de resonancia (pulsaciones / beats)
+edo = sp.Eq(sp.diff(y(t), t, 2) + 4*y(t), sp.cos(1.8*t))
+sol = sp.dsolve(edo, ics={y(0): 0, y(t).diff(t).subs(t, 0): 0})
+print("Solución exacta y(t) =", sol.rhs)
+
+fn = sp.lambdify(t, sol.rhs, 'numpy')
+tv = np.linspace(0, 40, 800)
+fig, ax = plt.subplots(figsize=(6.5, 3.6))
+ax.plot(tv, fn(tv), color='#2563eb', lw=1.6)
+ax.set_title('Fenómeno de pulsaciones (ω = 1.8 vs ω₀ = 2.0)')
+ax.set_xlabel('t')
+ax.set_ylabel('y(t)')
+ax.grid(alpha=0.25)
+plt.show()`}
+/>

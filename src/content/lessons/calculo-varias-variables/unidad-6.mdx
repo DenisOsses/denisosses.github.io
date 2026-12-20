@@ -1,0 +1,73 @@
+﻿---
+course: calculo-varias-variables
+unitSlug: unidad-6
+order: 6
+unitLabel: Unidad 6
+title: "Integración sobre Curvas y Superficies: Green, Stokes y Divergencia"
+summary: Funciones vectoriales, marco TNB, campos conservativos, integrales de línea y de superficie, rotacional, divergencia y los grandes teoremas del cálculo vectorial.
+topics: [Funciones vectoriales, Marco TNB, Campos conservativos, Teorema de Green, Teorema de Stokes, Teorema de la Divergencia]
+hasPyodide: true
+hasInteractive: false
+originalBookUrl: https://denisosses.github.io/CursoMulti/Cap6.html
+originalBookLabel: "CursoMulti · Unidad 6 (Cap6.html)"
+---
+import Callout from '@/components/Callout.astro';
+import PyodideRunner from '@/components/PyodideRunner.astro';
+
+Esta unidad culmina el curso conectando derivadas locales (gradiente, rotacional y divergencia) con integrales globales sobre curvas, superficies y volúmenes.
+
+## Los tres teoremas integrales del cálculo vectorial
+
+<Callout type="teorema" title="Síntesis: Green, Stokes y Gauss (Divergencia)">
+1. **Teorema de Green** (en $\mathbb{R}^2$, curva cerrada simple $C = \partial D$ orientada positivamente):
+   $$
+   \oint_C (P\,dx + Q\,dy) = \iint_D \left(\frac{\partial Q}{\partial x} - \frac{\partial P}{\partial y}\right) dA.
+   $$
+2. **Teorema de Stokes** (superficie orientada $S$ con frontera $C = \partial S$):
+   $$
+   \oint_C \mathbf{F}\cdot d\mathbf{r} = \iint_S (\nabla \times \mathbf{F})\cdot d\mathbf{S}.
+   $$
+3. **Teorema de la Divergencia (Gauss)** (sólido $E$ con frontera cerrada $S = \partial E$):
+   $$
+   \iint_S \mathbf{F}\cdot d\mathbf{S} = \iiint_E (\nabla \cdot \mathbf{F})\,dV.
+   $$
+</Callout>
+
+## Laboratorio Python: campo vectorial, rotacional y divergencia
+
+<PyodideRunner
+  title="Visualización de un campo vectorial y cálculo de rotacional/divergencia"
+  description="Grafica el campo rotacional F(x, y) = (-y, x) y verifica su divergencia y rotacional."
+  packages={['numpy', 'matplotlib', 'sympy']}
+  code={`import numpy as np
+import matplotlib.pyplot as plt
+import sympy as sp
+
+# Análisis simbólico
+x, y, z = sp.symbols('x y z')
+F = sp.Matrix([-y, x, 0])
+div_F = sp.diff(F[0], x) + sp.diff(F[1], y) + sp.diff(F[2], z)
+curl_F = sp.Matrix([
+    sp.diff(F[2], y) - sp.diff(F[1], z),
+    sp.diff(F[0], z) - sp.diff(F[2], x),
+    sp.diff(F[1], x) - sp.diff(F[0], y),
+])
+print("Campo F =", list(F))
+print("div(F)  =", div_F)
+print("rot(F)  =", list(curl_F))
+
+# Visualización 2D con quiver
+xg = np.linspace(-2, 2, 13)
+yg = np.linspace(-2, 2, 13)
+X, Y = np.meshgrid(xg, yg)
+U, V = -Y, X
+
+fig, ax = plt.subplots(figsize=(5.5, 5))
+ax.quiver(X, Y, U, V, np.hypot(U, V), cmap='coolwarm', pivot='mid')
+t = np.linspace(0, 2*np.pi, 200)
+ax.plot(np.cos(t), np.sin(t), color='#0f172a', lw=2, label='Circunferencia r=1')
+ax.set_aspect('equal')
+ax.set_title('Campo F(x, y) = (-y, x) y curva cerrada')
+ax.legend(loc='upper right')
+plt.show()`}
+/>

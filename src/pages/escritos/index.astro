@@ -1,0 +1,124 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+const writings = (await getCollection('writings')).sort((a, b) =>
+  b.data.date.localeCompare(a.data.date)
+);
+const categories = ['Todos', ...Array.from(new Set(writings.map((w) => w.data.category)))];
+---
+
+<BaseLayout
+  title="Escritos y Notas — Denis Osses"
+  description="Ensayos cortos, notas matemáticas y reflexiones sobre docencia interactiva en ingeniería."
+>
+  <section class="page-hero">
+    <div class="container">
+      <span class="section-eyebrow">Escritos</span>
+      <h1>Notas, ensayos y apuntes</h1>
+      <p>
+        Reflexiones sobre matemáticas, modelación e innovación docente, con demostraciones interactivas y citas listas en formato BibTeX.
+      </p>
+    </div>
+  </section>
+
+  <section class="container" style="padding-bottom: 3rem;">
+    <div class="filter-bar" data-writing-filters>
+      {categories.map((cat, i) => (
+        <button type="button" class={`filter-chip ${i === 0 ? 'active' : ''}`} data-filter={cat}>
+          {cat}
+        </button>
+      ))}
+    </div>
+
+    <div class="writings-list">
+      {writings.map((w) => (
+        <a
+          href={`/escritos/${w.id.replace(/\.mdx?$/, '')}/`}
+          class="card card-hover w-card"
+          data-category={w.data.category}
+        >
+          <div class="w-meta">
+            <span class="pill pill-blue">{w.data.category}</span>
+            <span>{w.data.date} · {w.data.readingTime}</span>
+          </div>
+          <h2>{w.data.title}</h2>
+          <p>{w.data.summary}</p>
+          <div class="w-tags">
+            {w.data.tags.map((t) => <span>{t}</span>)}
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  function initWritingFilters() {
+    const bar = document.querySelector('[data-writing-filters]');
+    if (!bar || (bar as HTMLElement).dataset.initialized) return;
+    (bar as HTMLElement).dataset.initialized = 'true';
+    const btns = bar.querySelectorAll<HTMLButtonElement>('[data-filter]');
+    const cards = document.querySelectorAll<HTMLElement>('.w-card');
+    btns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const f = btn.dataset.filter;
+        btns.forEach((b) => b.classList.toggle('active', b === btn));
+        cards.forEach((c) => {
+          c.style.display = f === 'Todos' || c.dataset.category === f ? '' : 'none';
+        });
+      });
+    });
+  }
+  document.addEventListener('astro:page-load', initWritingFilters);
+</script>
+
+<style>
+  .writings-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.1rem;
+    max-width: 860px;
+  }
+  .w-card {
+    padding: 1.4rem 1.55rem;
+    color: var(--text);
+    text-decoration: none !important;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .w-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+  .w-card h2 {
+    font-size: 1.32rem;
+    margin: 0;
+  }
+  .w-card p {
+    font-family: var(--font-serif);
+    font-size: 1.02rem;
+    color: var(--text-secondary);
+    margin: 0;
+  }
+  .w-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-top: 0.25rem;
+  }
+  .w-tags span {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    padding: 0.14rem 0.48rem;
+    border-radius: 5px;
+    background: var(--surface-subtle);
+    color: var(--muted);
+  }
+</style>

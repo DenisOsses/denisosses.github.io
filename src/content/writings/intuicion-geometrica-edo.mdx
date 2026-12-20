@@ -1,0 +1,25 @@
+---
+title: "Intuición geométrica en ecuaciones diferenciales: del campo de pendientes al retrato de fase"
+summary: "Por qué graficar pendientes y trayectorias antes de manipular fórmulas mejora la comprensión cualitativa de los modelos diferenciales."
+date: "2026-12-12"
+category: "Notas matemáticas"
+tags: [EDO, Campos direccionales, RK4, Análisis cualitativo]
+readingTime: "3 min"
+citationKey: osses2026intuicion
+---
+import Callout from '@/components/Callout.astro';
+import OdeSlopeField from '@/components/interactive/OdeSlopeField.astro';
+
+Cuando un estudiante resuelve una ecuación diferencial $y' = f(x, y)$ exclusivamente por técnicas algebraicas, suele perder de vista **cómo se comportan las soluciones en el largo plazo**: si crecen, se estabilizan en un equilibrio o divergen.
+
+## Ver la solución sin resolverla
+
+Un campo direccional dibuja en cada punto $(x, y)$ un pequeño segmento con pendiente $m = f(x, y)$. Cualquier curva solución debe ser tangente a esos segmentos en todo punto de su dominio.
+
+<Callout type="ejemplo" title="Lectura cualitativa de la ecuación logística">
+Para $y' = r y(1 - y/K)$, sin integrar nada sabemos que $y=0$ e $y=K$ son equilibrios. Si $0 < y_0 < K$, la derivada es positiva y la solución crece asintóticamente hacia $K$; si $y_0 > K$, decrece hacia $K$.
+</Callout>
+
+Experimenta haciendo clic en distintos puntos del plano en el simulador para verificar esta intuición y comparar el error del método de Euler al variar el paso $h$:
+
+<OdeSlopeField title="Laboratorio cualitativo: EDO de primer orden" />

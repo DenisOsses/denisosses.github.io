@@ -1,0 +1,149 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { PUBLICATIONS } from '@/data/publications';
+---
+
+<BaseLayout
+  title="Publicaciones — Denis Osses"
+  description="Presentaciones en congresos, publicaciones académicas y recursos docentes abiertos con citas BibTeX."
+>
+  <section class="page-hero">
+    <div class="container">
+      <span class="section-eyebrow">Producción académica</span>
+      <h1>Publicaciones y ponencias</h1>
+      <p>
+        Ponencias en educación en ingeniería, artículos y textos digitales abiertos. Puedes copiar la referencia BibTeX de cada entrada directamente.
+      </p>
+    </div>
+  </section>
+
+  <section class="container" style="padding-bottom: 3rem;">
+    <div class="pub-list">
+      {PUBLICATIONS.map((pub) => (
+        <article class="card pub-card">
+          <div class="pub-head">
+            <span class={`pill ${pub.type === 'Congreso' ? 'pill-coral' : 'pill-blue'}`}>{pub.type}</span>
+            <span class="pub-year">{pub.year}</span>
+          </div>
+          <h2>{pub.title}</h2>
+          <p class="pub-authors">{pub.authors}</p>
+          <p class="pub-venue">{pub.venue}</p>
+          <p class="pub-summary">{pub.summary}</p>
+          <div class="pub-actions">
+            {pub.url && (
+              <a href={pub.url} target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
+                Ver recurso ↗
+              </a>
+            )}
+            <button type="button" class="btn btn-secondary btn-sm" data-toggle-bib={`bib-${pub.id}`}>
+              Ver BibTeX
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" data-copy-pub={pub.bibtex}>
+              Copiar cita
+            </button>
+          </div>
+          <pre id={`bib-${pub.id}`} class="pub-bib" hidden>{pub.bibtex}</pre>
+        </article>
+      ))}
+    </div>
+    <p class="pub-note">
+      Puedes agregar nuevas publicaciones editando <code>src/data/publications.ts</code>.
+    </p>
+  </section>
+</BaseLayout>
+
+<script>
+  function initPubs() {
+    document.querySelectorAll<HTMLButtonElement>('[data-toggle-bib]').forEach((btn) => {
+      if (btn.dataset.initialized) return;
+      btn.dataset.initialized = 'true';
+      btn.addEventListener('click', () => {
+        const el = document.getElementById(btn.dataset.toggleBib!);
+        if (!el) return;
+        const hidden = el.hasAttribute('hidden');
+        if (hidden) { el.removeAttribute('hidden'); btn.textContent = 'Ocultar BibTeX'; }
+        else { el.setAttribute('hidden', ''); btn.textContent = 'Ver BibTeX'; }
+      });
+    });
+
+    document.querySelectorAll<HTMLButtonElement>('[data-copy-pub]').forEach((btn) => {
+      if (btn.dataset.initialized) return;
+      btn.dataset.initialized = 'true';
+      btn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(btn.dataset.copyPub ?? '');
+          const old = btn.textContent;
+          btn.textContent = '¡Copiado! ✓';
+          setTimeout(() => { btn.textContent = old; }, 1400);
+        } catch { /* ignore */ }
+      });
+    });
+  }
+  document.addEventListener('astro:page-load', initPubs);
+</script>
+
+<style>
+  .pub-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+    max-width: 880px;
+  }
+  .pub-card {
+    padding: 1.5rem;
+  }
+  .pub-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.65rem;
+  }
+  .pub-year {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .pub-card h2 {
+    font-size: 1.28rem;
+    margin: 0 0 0.35rem;
+    line-height: 1.3;
+  }
+  .pub-authors {
+    margin: 0;
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+  .pub-venue {
+    margin: 0.15rem 0 0.7rem;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 0.96rem;
+    color: var(--muted);
+  }
+  .pub-summary {
+    margin: 0 0 1.1rem;
+    font-size: 0.93rem;
+    color: var(--text-secondary);
+  }
+  .pub-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .pub-bib {
+    margin: 0.9rem 0 0;
+    padding: 0.9rem 1rem;
+    background: var(--code-bg);
+    color: var(--code-text);
+    border-radius: var(--radius-sm);
+    font-size: 0.78rem;
+    overflow-x: auto;
+  }
+  .pub-note {
+    margin-top: 1.6rem;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+</style>

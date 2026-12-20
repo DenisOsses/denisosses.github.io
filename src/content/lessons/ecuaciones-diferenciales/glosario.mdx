@@ -1,0 +1,48 @@
+﻿---
+course: ecuaciones-diferenciales
+unitSlug: glosario
+order: 7
+unitLabel: Glosario
+title: Glosario de Ecuaciones Diferenciales
+summary: Definiciones esenciales de EDO y álgebra lineal aplicada integradas desde CursoEdo.
+topics: [Glosario, EDO, PVI, Factor integrante, Wronskiano, Independencia lineal]
+hasPyodide: false
+hasInteractive: false
+originalBookUrl: https://denisosses.github.io/CursoEdo/Glosario.html
+originalBookLabel: "CursoEdo · Glosario (Glosario.html)"
+---
+import Callout from '@/components/Callout.astro';
+
+Referencia rápida de los conceptos fundamentales utilizados a lo largo del curso **MAT208 Ecuaciones Diferenciales**.
+
+## Conceptos de EDO
+
+<Callout type="definicion" title="Ecuación Diferencial Ordinaria (EDO)">
+Ecuación que relaciona una función desconocida $y(x)$ de **una sola variable independiente** con una o más de sus derivadas ordinarias $y', y'', \dots, y^{(n)}$.
+</Callout>
+
+<Callout type="definicion" title="Orden y Problema de Valor Inicial (PVI)">
+El **orden** de una EDO es el orden de la mayor derivada presente. Un **PVI** añade condiciones sobre la función y sus derivadas en un mismo punto $x_0$ (por ejemplo, $y(x_0) = y_0$ para primer orden).
+</Callout>
+
+<Callout type="definicion" title="Solución explícita e intervalo de definición">
+Una **solución explícita** es una función $y = \phi(x)$ que satisface la EDO en todo un **intervalo de definición** $I$ (subconjunto conexo donde tanto la solución como sus derivadas existen y son válidas).
+</Callout>
+
+<Callout type="definicion" title="Ecuación separable y lineal de primer orden">
+Una EDO es **separable** si puede escribirse como $\frac{dy}{dx} = g(x)h(y)$. Es **lineal de primer orden** si tiene la forma $y' + p(x)y = q(x)$, resoluble con un **factor integrante** $\mu(x) = e^{\int p(x)\,dx}$.
+</Callout>
+
+<Callout type="definicion" title="Diagrama de fase (línea de fase)">
+Representación cualitativa de una EDO autónoma $y' = f(y)$ que ubica los puntos de equilibrio ($f(y)=0$) e indica con flechas dónde las soluciones crecen ($f(y)>0$) o decrecen ($f(y)<0$).
+</Callout>
+
+## Conceptos de Álgebra Lineal asociados
+
+| Término | Descripción breve |
+| :--- | :--- |
+| **Combinación lineal** | Expresión $c_1 \mathbf{v}_1 + c_2 \mathbf{v}_2 + \dots + c_k \mathbf{v}_k$ con escalares $c_i$. |
+| **Independencia lineal** | Un conjunto es L.I. si la única combinación lineal igual a cero es la trivial ($c_1 = \dots = c_k = 0$). |
+| **Conjunto generado** | Espacio de todas las combinaciones lineales posibles de un conjunto dado de vectores o funciones. |
+| **Transformación lineal** | Función $T: V \to W$ que preserva suma y multiplicación escalar: $T(\alpha u + \beta v) = \alpha T(u) + \beta T(v)$. |
+| **Wronskiano** | Determinante formado por funciones y sus derivadas sucesivas; permite verificar independencia lineal de soluciones. |

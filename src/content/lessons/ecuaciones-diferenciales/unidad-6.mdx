@@ -1,0 +1,61 @@
+﻿---
+course: ecuaciones-diferenciales
+unitSlug: unidad-6
+order: 6
+unitLabel: Unidad 6
+title: Series de Fourier
+summary: Definición, convergencia puntual, extensión periódica, funciones pares e impares, y desarrollos en semiintervalos (senos y cosenos).
+topics: [Series de Fourier, Convergencia, Funciones pares e impares, Desarrollo en semiintervalos]
+hasPyodide: true
+hasInteractive: false
+originalBookUrl: https://denisosses.github.io/CursoEdo/Cap6.html
+originalBookLabel: "CursoEdo · Unidad 6 (Cap6.html)"
+---
+import Callout from '@/components/Callout.astro';
+import PyodideRunner from '@/components/PyodideRunner.astro';
+
+Las **series de Fourier** permiten representar funciones periódicas (incluso discontinuas por tramos, como señales cuadradas o dientes de sierra) como combinaciones lineales infinitas de senos y cosenos.
+
+<Callout type="definicion" title="Serie de Fourier en [-L, L]">
+$$
+f(x) \sim \frac{a_0}{2} + \sum_{n=1}^{\infty} \left[ a_n \cos\!\left(\frac{n\pi x}{L}\right) + b_n \operatorname{sen}\!\left(\frac{n\pi x}{L}\right) \right],
+$$
+con:
+$$
+a_n = \frac{1}{L}\int_{-L}^L f(x)\cos\!\left(\frac{n\pi x}{L}\right)dx, \qquad
+b_n = \frac{1}{L}\int_{-L}^L f(x)\operatorname{sen}\!\left(\frac{n\pi x}{L}\right)dx.
+$$
+</Callout>
+
+## Laboratorio Python: aproximación de una onda cuadrada
+
+Cambia el número de armónicos `N` y observa el **fenómeno de Gibbs** cerca de las discontinuidades.
+
+<PyodideRunner
+  title="Sumas parciales de Fourier para onda cuadrada"
+  description="Compara la onda cuadrada exacta con sus aproximaciones de N = 1, 5 y 25 armónicos."
+  packages={['numpy', 'matplotlib']}
+  code={`import numpy as np
+import matplotlib.pyplot as plt
+
+x = np.linspace(-np.pi, np.pi, 600)
+onda_exacta = np.where(x >= 0, 1.0, -1.0)
+
+def fourier_cuadrada(x, N):
+    s = np.zeros_like(x)
+    for k in range(N):
+        n = 2*k + 1  # solo armónicos impares
+        s += (4 / (np.pi * n)) * np.sin(n * x)
+    return s
+
+fig, ax = plt.subplots(figsize=(6.5, 4))
+ax.plot(x, onda_exacta, color='#0f172a', lw=1.4, ls='--', label='Exacta')
+for N, col in [(1, '#e05a47'), (5, '#059669'), (25, '#2563eb')]:
+    ax.plot(x, fourier_cuadrada(x, N), color=col, lw=1.8, label=f'N = {N} armónicos')
+
+ax.set_title('Serie de Fourier de la onda cuadrada en [-π, π]')
+ax.set_xlabel('x')
+ax.grid(alpha=0.25)
+ax.legend(loc='lower right')
+plt.show()`}
+/>

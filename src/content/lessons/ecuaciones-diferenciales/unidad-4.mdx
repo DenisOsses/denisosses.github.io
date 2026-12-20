@@ -1,0 +1,59 @@
+﻿---
+course: ecuaciones-diferenciales
+unitSlug: unidad-4
+order: 4
+unitLabel: Unidad 4
+title: Transformada de Laplace y Función Delta de Dirac
+summary: Definición y existencia, transformada inversa, propiedades operacionales de traslación, escalón unitario, convolución e impulsos Delta de Dirac.
+topics: [Transformada de Laplace, Transformada inversa, Escalón unitario, Convolución, Delta de Dirac]
+hasPyodide: true
+hasInteractive: false
+originalBookUrl: https://denisosses.github.io/CursoEdo/Cap4.html
+originalBookLabel: "CursoEdo · Unidad 4 (Cap4.html)"
+---
+import Callout from '@/components/Callout.astro';
+import PyodideRunner from '@/components/PyodideRunner.astro';
+
+La **Transformada de Laplace** convierte ecuaciones diferenciales lineales con coeficientes constantes —incluso con entradas discontinuas o impulsivas— en ecuaciones algebraicas en la variable compleja $s$.
+
+<Callout type="definicion" title="Transformada de Laplace">
+Para una función $f(t)$ definida para $t \ge 0$ de orden exponencial:
+$$
+\mathcal{L}\{f(t)\} = F(s) = \int_0^\infty e^{-st} f(t)\,dt.
+$$
+</Callout>
+
+## Propiedades operacionales esenciales
+
+- **Derivada:** $\mathcal{L}\{y'\} = sY(s) - y(0)$, $\;\mathcal{L}\{y''\} = s^2 Y(s) - sy(0) - y'(0)$.
+- **Traslación en $s$:** $\mathcal{L}\{e^{at} f(t)\} = F(s - a)$.
+- **Escalón unitario $\mathcal{U}(t-a)$:** $\mathcal{L}\{f(t-a)\mathcal{U}(t-a)\} = e^{-as} F(s)$.
+- **Convolución:** $\mathcal{L}\{(f * g)(t)\} = F(s)\,G(s)$.
+- **Delta de Dirac:** $\mathcal{L}\{\delta(t - t_0)\} = e^{-t_0 s}$.
+
+## Laboratorio Python: transformadas con SymPy
+
+<PyodideRunner
+  title="Laplace directa e inversa simbólica"
+  description="Calcula transformadas de Laplace de funciones clásicas, escalón y Delta de Dirac."
+  packages={['sympy']}
+  code={`import sympy as sp
+
+t, s = sp.symbols('t s', real=True, positive=True)
+
+funciones = [
+    sp.exp(-2*t) * sp.sin(3*t),
+    t**3 * sp.exp(t),
+    sp.Heaviside(t - 2),
+    sp.DiracDelta(t - 3),
+]
+
+for f in funciones:
+    F = sp.laplace_transform(f, t, s, noconds=True)
+    print(f"L{{ {f} }} = {F}")
+
+# Transformada inversa
+F_ej = 5 / ((s + 1) * (s**2 + 4))
+f_inv = sp.inverse_laplace_transform(F_ej, s, t)
+print("\\nInversa de", F_ej, "=>", sp.simplify(f_inv))`}
+/>

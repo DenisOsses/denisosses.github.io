@@ -1,0 +1,263 @@
+---
+interface Props {
+  title?: string;
+}
+const { title = 'Transformación Lineal 2×2, Determinante y Valores Propios' } = Astro.props;
+---
+
+<div class="viz-card" data-lin-lab>
+  <div class="viz-header">
+    <div class="viz-title">
+      <span class="pill pill-blue">A ∈ ℝ²ˣ²</span>
+      <span>{title}</span>
+    </div>
+    <div class="viz-seg">
+      <button type="button" class="viz-seg-btn" data-preset="id">Identidad</button>
+      <button type="button" class="viz-seg-btn" data-preset="rot">Rotación</button>
+      <button type="button" class="viz-seg-btn" data-preset="shear">Cizallamiento</button>
+      <button type="button" class="viz-seg-btn" data-preset="proj">Proyección</button>
+      <button type="button" class="viz-seg-btn" data-preset="refl">Reflexión</button>
+    </div>
+  </div>
+
+  <div class="viz-body">
+    <div class="viz-grid">
+      <div class="viz-canvas-wrap">
+        <canvas width="460" height="320" data-lin-canvas></canvas>
+      </div>
+      <div class="viz-controls">
+        <div class="mat-preview">
+          <span>A =</span>
+          <div class="mat-box">
+            <span data-m="a">1.2</span><span data-m="b">0.5</span>
+            <span data-m="c">0.2</span><span data-m="d">1.0</span>
+          </div>
+        </div>
+        <div class="viz-control">
+          <label>a (A₁₁) <span class="viz-val" data-val="a">1.2</span></label>
+          <input type="range" min="-2" max="2" step="0.1" value="1.2" data-param="a" />
+        </div>
+        <div class="viz-control">
+          <label>b (A₁₂) <span class="viz-val" data-val="b">0.5</span></label>
+          <input type="range" min="-2" max="2" step="0.1" value="0.5" data-param="b" />
+        </div>
+        <div class="viz-control">
+          <label>c (A₂₁) <span class="viz-val" data-val="c">0.2</span></label>
+          <input type="range" min="-2" max="2" step="0.1" value="0.2" data-param="c" />
+        </div>
+        <div class="viz-control">
+          <label>d (A₂₂) <span class="viz-val" data-val="d">1.0</span></label>
+          <input type="range" min="-2" max="2" step="0.1" value="1.0" data-param="d" />
+        </div>
+        <p class="viz-note">
+          Vectores <strong style="color:var(--blue)">A·e₁</strong> y <strong style="color:var(--coral)">A·e₂</strong>.
+          Las líneas punteadas doradas indican direcciones propias reales (si existen).
+        </p>
+      </div>
+    </div>
+    <div class="viz-readout" data-lin-readout></div>
+  </div>
+</div>
+
+<script>
+  const PRESETS: Record<string, [number, number, number, number]> = {
+    id: [1, 0, 0, 1],
+    rot: [0.7, -0.7, 0.7, 0.7],
+    shear: [1, 0.9, 0, 1],
+    proj: [1, 0, 0, 0],
+    refl: [1, 0, 0, -1],
+  };
+
+  function initLinLabs() {
+    document.querySelectorAll<HTMLElement>('[data-lin-lab]').forEach((root) => {
+      if (root.dataset.initialized) return;
+      root.dataset.initialized = 'true';
+
+      const canvas = root.querySelector<HTMLCanvasElement>('[data-lin-canvas]')!;
+      const ctx = canvas.getContext('2d')!;
+      const readout = root.querySelector<HTMLElement>('[data-lin-readout]')!;
+      const ins = {
+        a: root.querySelector<HTMLInputElement>('[data-param="a"]')!,
+        b: root.querySelector<HTMLInputElement>('[data-param="b"]')!,
+        c: root.querySelector<HTMLInputElement>('[data-param="c"]')!,
+        d: root.querySelector<HTMLInputElement>('[data-param="d"]')!,
+      };
+
+      function draw() {
+        const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+        const col = {
+          bg: dark ? '#0e1424' : '#f8f9fe',
+          grid: dark ? 'rgba(148,163,184,0.12)' : 'rgba(18,22,38,0.08)',
+          tGrid: dark ? 'rgba(96,165,250,0.28)' : 'rgba(37,99,235,0.22)',
+          axis: dark ? 'rgba(148,163,184,0.4)' : 'rgba(18,22,38,0.28)',
+          blue: dark ? '#60a5fa' : '#2563eb',
+          coral: dark ? '#f47a68' : '#e05a47',
+          gold: '#fbbf24',
+        };
+
+        const a = parseFloat(ins.a.value);
+        const b = parseFloat(ins.b.value);
+        const c = parseFloat(ins.c.value);
+        const d = parseFloat(ins.d.value);
+
+        (['a', 'b', 'c', 'd'] as const).forEach((k) => {
+          const v = parseFloat(ins[k].value).toFixed(1);
+          root.querySelector(`[data-val="${k}"]`)!.textContent = v;
+          root.querySelector(`[data-m="${k}"]`)!.textContent = v;
+        });
+
+        const W = canvas.width, H = canvas.height;
+        const cx = W / 2, cy = H / 2, scale = 58;
+        const toP = (x: number, y: number): [number, number] => [cx + x * scale, cy - y * scale];
+        const map = (x: number, y: number): [number, number] => [a * x + b * y, c * x + d * y];
+
+        ctx.fillStyle = col.bg;
+        ctx.fillRect(0, 0, W, H);
+
+        // Reference unit grid
+        ctx.strokeStyle = col.grid;
+        ctx.lineWidth = 1;
+        for (let i = -4; i <= 4; i++) {
+          ctx.beginPath();
+          ctx.moveTo(...toP(i, -4)); ctx.lineTo(...toP(i, 4));
+          ctx.moveTo(...toP(-4, i)); ctx.lineTo(...toP(4, i));
+          ctx.stroke();
+        }
+
+        // Transformed grid
+        ctx.strokeStyle = col.tGrid;
+        ctx.lineWidth = 1.2;
+        for (let i = -3; i <= 3; i++) {
+          ctx.beginPath();
+          ctx.moveTo(...toP(...map(i, -3))); ctx.lineTo(...toP(...map(i, 3)));
+          ctx.moveTo(...toP(...map(-3, i))); ctx.lineTo(...toP(...map(3, i)));
+          ctx.stroke();
+        }
+
+        // Unit square area highlight
+        ctx.fillStyle = dark ? 'rgba(96,165,250,0.16)' : 'rgba(37,99,235,0.12)';
+        ctx.beginPath();
+        ctx.moveTo(...toP(...map(0, 0)));
+        ctx.lineTo(...toP(...map(1, 0)));
+        ctx.lineTo(...toP(...map(1, 1)));
+        ctx.lineTo(...toP(...map(0, 1)));
+        ctx.closePath();
+        ctx.fill();
+
+        // Axes
+        ctx.strokeStyle = col.axis;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(0, cy); ctx.lineTo(W, cy);
+        ctx.moveTo(cx, 0); ctx.lineTo(cx, H);
+        ctx.stroke();
+
+        // Transformed unit circle
+        ctx.strokeStyle = col.gold;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        for (let t = 0; t <= Math.PI * 2 + 0.05; t += 0.08) {
+          const [tx, ty] = toP(...map(Math.cos(t), Math.sin(t)));
+          if (t === 0) ctx.moveTo(tx, ty);
+          else ctx.lineTo(tx, ty);
+        }
+        ctx.stroke();
+
+        // Eigenvalues & real eigenvectors
+        const tr = a + d;
+        const det = a * d - b * c;
+        const disc = tr * tr - 4 * det;
+        let eigStr = '';
+        if (disc >= 0) {
+          const l1 = (tr + Math.sqrt(disc)) / 2;
+          const l2 = (tr - Math.sqrt(disc)) / 2;
+          eigStr = `λ₁ = ${l1.toFixed(2)}, λ₂ = ${l2.toFixed(2)}`;
+          [l1, l2].forEach((lam) => {
+            let vx = b, vy = lam - a;
+            if (Math.hypot(vx, vy) < 1e-4) { vx = lam - d; vy = c; }
+            if (Math.hypot(vx, vy) < 1e-4) return;
+            const n = Math.hypot(vx, vy);
+            vx /= n; vy /= n;
+            ctx.save();
+            ctx.setLineDash([5, 4]);
+            ctx.strokeStyle = col.gold;
+            ctx.lineWidth = 1.3;
+            ctx.beginPath();
+            ctx.moveTo(...toP(-3.5 * vx, -3.5 * vy));
+            ctx.lineTo(...toP(3.5 * vx, 3.5 * vy));
+            ctx.stroke();
+            ctx.restore();
+          });
+        } else {
+          eigStr = `λ = ${(tr / 2).toFixed(2)} ± ${(Math.sqrt(-disc) / 2).toFixed(2)}i`;
+        }
+
+        // Draw basis vectors A*e1, A*e2
+        const drawVec = (x: number, y: number, color: string) => {
+          const [ox, oy] = toP(0, 0);
+          const [tx, ty] = toP(x, y);
+          ctx.strokeStyle = color;
+          ctx.fillStyle = color;
+          ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(tx, ty); ctx.stroke();
+          const ang = Math.atan2(ty - oy, tx - ox);
+          ctx.beginPath();
+          ctx.moveTo(tx, ty);
+          ctx.lineTo(tx - 10 * Math.cos(ang - 0.42), ty - 10 * Math.sin(ang - 0.42));
+          ctx.lineTo(tx - 10 * Math.cos(ang + 0.42), ty - 10 * Math.sin(ang + 0.42));
+          ctx.closePath();
+          ctx.fill();
+        };
+
+        drawVec(a, c, col.blue);
+        drawVec(b, d, col.coral);
+
+        readout.innerHTML = `
+          <span>det(A) = <strong style="color:${det < 0 ? 'var(--coral)' : 'var(--blue)'}">${det.toFixed(2)}</strong></span>
+          <span>tr(A) = <strong>${tr.toFixed(2)}</strong></span>
+          <span>Valores propios: <strong>${eigStr}</strong></span>
+          <span>Orientación: <strong>${Math.abs(det) < 0.01 ? 'Degenerada' : det > 0 ? 'Preserva' : 'Invierte'}</strong></span>
+        `;
+      }
+
+      root.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const [a, b, c, d] = PRESETS[btn.dataset.preset!];
+          ins.a.value = String(a);
+          ins.b.value = String(b);
+          ins.c.value = String(c);
+          ins.d.value = String(d);
+          draw();
+        });
+      });
+
+      Object.values(ins).forEach((el) => el.addEventListener('input', draw));
+      window.addEventListener('themechange', draw);
+      draw();
+    });
+  }
+
+  document.addEventListener('astro:page-load', initLinLabs);
+</script>
+
+<style>
+  .mat-preview {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+  .mat-box {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.2rem 0.9rem;
+    padding: 0.4rem 0.75rem;
+    border-left: 2px solid var(--text);
+    border-right: 2px solid var(--text);
+    border-radius: 5px;
+    background: var(--surface-subtle);
+    text-align: right;
+  }
+</style>

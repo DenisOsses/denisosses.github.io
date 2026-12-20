@@ -1,0 +1,57 @@
+﻿---
+course: calculo-varias-variables
+unitSlug: unidad-5
+order: 5
+unitLabel: Unidad 5
+title: Integración Múltiple y Cambio de Variables
+summary: Integrales dobles y triples, Teorema de Fubini, regiones Tipo I y II, Jacobiano y coordenadas polares, cilíndricas y esféricas.
+topics: [Teorema de Fubini, Integrales dobles, Integrales triples, Jacobiano, Coordenadas esféricas]
+hasPyodide: true
+hasInteractive: false
+originalBookUrl: https://denisosses.github.io/CursoMulti/Cap5.html
+originalBookLabel: "CursoMulti · Unidad 5 (Cap5.html)"
+---
+import Callout from '@/components/Callout.astro';
+import PyodideRunner from '@/components/PyodideRunner.astro';
+
+Las integrales múltiples generalizan el concepto de área bajo la curva para calcular volúmenes, masas, centros de masa y momentos de inercia en regiones planas y espaciales.
+
+## Teorema de Fubini y cambio de variables
+
+<Callout type="teorema" title="Cambio de variables en integrales dobles">
+Si $T(u,v) = (x(u,v), y(u,v))$ es un difeomorfismo de clase $C^1$ que lleva una región $S$ sobre $R$, entonces:
+$$
+\iint_R f(x, y)\,dA = \iint_S f(x(u,v), y(u,v))\,\left|\frac{\partial(x,y)}{\partial(u,v)}\right|\,du\,dv.
+$$
+</Callout>
+
+Los tres cambios clásicos más útiles en ingeniería son:
+- **Polares ($\mathbb{R}^2$):** $dA = r\,dr\,d\theta$.
+- **Cilíndricas ($\mathbb{R}^3$):** $dV = r\,dz\,dr\,d\theta$.
+- **Esféricas ($\mathbb{R}^3$):** $dV = \rho^2 \operatorname{sen}\phi\,d\rho\,d\phi\,d\theta$.
+
+## Laboratorio Python: integrales simbólicas y numéricas
+
+<PyodideRunner
+  title="Cálculo exacto (SymPy) y numérico (SciPy) de una integral doble"
+  description="Evalúa ∬ e^(-(x²+y²)) dA sobre el disco de radio 2 usando coordenadas polares."
+  packages={['sympy', 'scipy']}
+  code={`import sympy as sp
+from scipy import integrate
+import numpy as np
+
+# Simbólico en polares
+r, theta = sp.symbols('r theta', real=True, nonnegative=True)
+exact = sp.integrate(sp.exp(-r**2) * r, (r, 0, 2), (theta, 0, 2*sp.pi))
+print("Valor exacto (SymPy):", exact)
+print("Aproximación decimal:", float(exact.evalf()))
+
+# Numérico en cartesianas con scipy.integrate.dblquad
+val, err = integrate.dblquad(
+    lambda y, x: np.exp(-(x**2 + y**2)),
+    -2, 2,
+    lambda x: -np.sqrt(4 - x**2),
+    lambda x:  np.sqrt(4 - x**2),
+)
+print(f"SciPy dblquad:       {val:.10f} (error est. {err:.2e})")`}
+/>
