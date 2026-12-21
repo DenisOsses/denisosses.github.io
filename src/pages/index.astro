@@ -48,8 +48,8 @@ const countUnits = (slug: string) => lessons.filter((l) => l.data.course === slu
 
         <div class="hero-cta">
           <a href="/cursos/" class="btn btn-primary">Explorar cursos →</a>
-          <a href="/cursos/calculo-varias-variables/" class="btn btn-secondary">CursoMulti (MAT203)</a>
-          <a href="/cursos/ecuaciones-diferenciales/" class="btn btn-secondary">CursoEdo (MAT208)</a>
+          <a href="/cursos/calculo-varias-variables/" class="btn btn-secondary">CursoMulti</a>
+          <a href="/cursos/ecuaciones-diferenciales/" class="btn btn-secondary">CursoEdo</a>
         </div>
       </div>
 
@@ -62,13 +62,13 @@ const countUnits = (slug: string) => lessons.filter((l) => l.data.course === slu
         </div>
 
         <div class="hero-lab-panel" data-hero-panel="mv">
-          <MultivariableVisualizer title="MAT203 · Gradiente y superficie" compact={true} />
+          <MultivariableVisualizer title="Varias Variables · Gradiente y superficie" compact={true} />
         </div>
         <div class="hero-lab-panel" data-hero-panel="ode" hidden>
-          <OdeSlopeField title="MAT208 · Euler vs. RK4" />
+          <OdeSlopeField title="Ecuaciones Diferenciales · Euler vs. RK4" />
         </div>
         <div class="hero-lab-panel" data-hero-panel="lin" hidden>
-          <LinearTransformLab title="MAT105 · Transformación 2×2" />
+          <LinearTransformLab title="Álgebra Lineal · Transformación 2×2" />
         </div>
         <div class="hero-lab-panel" data-hero-panel="py" hidden>
           <PyodideRunner
@@ -113,7 +113,7 @@ plt.show()`}
             <div class="course-card-top">
               <span class={`math-tile ${course.accent}`}>{course.symbol}</span>
               <div class="course-badges">
-                <span class="pill">{course.code}</span>
+                <span class="pill">{course.level}</span>
                 {course.integratedBook && (
                   <span class={`pill ${course.accent === 'coral' ? 'pill-coral' : 'pill-emerald'}`}>
                     {course.integratedBook.badge}

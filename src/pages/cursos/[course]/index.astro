@@ -15,7 +15,7 @@ const units = allLessons
   .sort((a, b) => a.data.order - b.data.order);
 ---
 
-<BaseLayout title={`${course.title} (${course.code}) — Denis Osses`} description={course.description}>
+<BaseLayout title={`${course.title} — Denis Osses`} description={course.description}>
   <section class="page-hero">
     <div class="container">
       <nav class="bc" aria-label="Ruta">
@@ -25,7 +25,6 @@ const units = allLessons
         <span class={`math-tile ${course.accent} ch-tile`}>{course.symbol}</span>
         <div>
           <div class="ch-meta">
-            <span class="pill">{course.code}</span>
             <span class="pill">{course.level}</span>
             {course.integratedBook && (
               <span class={`pill ${course.accent === 'coral' ? 'pill-coral' : 'pill-emerald'}`}>

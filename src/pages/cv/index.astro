@@ -39,7 +39,7 @@ import { PUBLICATIONS } from '@/data/publications';
       <ul class="cv-courses">
         {COURSES.map((c) => (
           <li>
-            <strong>{c.code} · {c.title}</strong>
+            <strong>{c.title}</strong>
             <span>{c.level}{c.integratedBook ? ` — Libro integrado: ${c.integratedBook.name}` : ''}</span>
           </li>
         ))}

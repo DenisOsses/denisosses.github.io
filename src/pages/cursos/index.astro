@@ -9,7 +9,7 @@ const countByCourse = (slug: string) => lessons.filter((l) => l.data.course === 
 
 <BaseLayout
   title="Cursos — Denis Osses"
-  description="Catálogo completo de cursos de matemáticas con integración directa de CursoMulti (MAT203) y CursoEdo (MAT208), mapa de dependencias y Python interactivo."
+  description="Catálogo completo de cursos de matemáticas con integración directa de CursoMulti y CursoEdo, mapa de dependencias y Python interactivo."
 >
   <section class="page-hero">
     <div class="container">
@@ -61,14 +61,14 @@ const countByCourse = (slug: string) => lessons.filter((l) => l.data.course === 
           <a href="/cursos/algebra/">
             <g class="dep-node blue-node" transform="translate(25, 32)">
               <rect width="220" height="66" rx="12" />
-              <text x="18" y="27" class="n-code">MAT101 · FUNDAMENTOS</text>
+              <text x="18" y="27" class="n-code">FUNDAMENTOS</text>
               <text x="18" y="48" class="n-title">Álgebra</text>
             </g>
           </a>
           <a href="/cursos/calculo-diferencial/">
             <g class="dep-node blue-node" transform="translate(25, 147)">
               <rect width="220" height="66" rx="12" />
-              <text x="18" y="27" class="n-code">MAT103 · FUNDAMENTOS</text>
+              <text x="18" y="27" class="n-code">FUNDAMENTOS</text>
               <text x="18" y="48" class="n-title">Cálculo Diferencial</text>
             </g>
           </a>
@@ -76,14 +76,14 @@ const countByCourse = (slug: string) => lessons.filter((l) => l.data.course === 
           <a href="/cursos/algebra-lineal/">
             <g class="dep-node coral-node" transform="translate(345, 39)">
               <rect width="210" height="66" rx="12" />
-              <text x="18" y="27" class="n-code">MAT105 · INTERMEDIO</text>
+              <text x="18" y="27" class="n-code">INTERMEDIO</text>
               <text x="18" y="48" class="n-title">Álgebra Lineal</text>
             </g>
           </a>
           <a href="/cursos/calculo-integral/">
             <g class="dep-node blue-node" transform="translate(345, 147)">
               <rect width="210" height="66" rx="12" />
-              <text x="18" y="27" class="n-code">MAT107 · INTERMEDIO</text>
+              <text x="18" y="27" class="n-code">INTERMEDIO</text>
               <text x="18" y="48" class="n-title">Cálculo Integral</text>
             </g>
           </a>
@@ -91,7 +91,7 @@ const countByCourse = (slug: string) => lessons.filter((l) => l.data.course === 
           <a href="/cursos/calculo-varias-variables/">
             <g class="dep-node blue-node featured-node" transform="translate(650, 32)">
               <rect width="225" height="76" rx="12" />
-              <text x="18" y="25" class="n-code">MAT203 · INTEGRADO</text>
+              <text x="18" y="25" class="n-code">INTEGRADO</text>
               <text x="18" y="46" class="n-title">Varias Variables</text>
               <text x="18" y="64" class="n-sub">CursoMulti · 6 unidades</text>
             </g>
@@ -99,7 +99,7 @@ const countByCourse = (slug: string) => lessons.filter((l) => l.data.course === 
           <a href="/cursos/ecuaciones-diferenciales/">
             <g class="dep-node coral-node featured-node" transform="translate(650, 142)">
               <rect width="225" height="76" rx="12" />
-              <text x="18" y="25" class="n-code">MAT208 · INTEGRADO</text>
+              <text x="18" y="25" class="n-code">INTEGRADO</text>
               <text x="18" y="46" class="n-title">Ecuaciones Diferenciales</text>
               <text x="18" y="64" class="n-sub">CursoEdo · 6 unid. + Glosario</text>
             </g>
@@ -122,7 +122,6 @@ const countByCourse = (slug: string) => lessons.filter((l) => l.data.course === 
           <div class="cl-head">
             <span class={`math-tile ${course.accent}`}>{course.symbol}</span>
             <div class="cl-pills">
-              <span class="pill">{course.code}</span>
               <span class="pill">{course.level}</span>
               {course.integratedBook && (
                 <span class={`pill ${course.accent === 'coral' ? 'pill-coral' : 'pill-emerald'}`}>

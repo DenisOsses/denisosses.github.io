@@ -23,7 +23,7 @@ export const PUBLICATIONS: Publication[] = [
     authors: 'Denis Orlando Osses Johns',
     venue: 'SOCHEDI — Sociedad Chilena de Educación en Ingeniería',
     summary:
-      'Presentación de la experiencia docente con CursoEdo (MAT208), integrando Markdown, LaTeX, Python y GitHub Pages para fomentar la exploración interactiva, simulación y ejecución de código en tiempo real en cursos de ingeniería.',
+      'Presentación de la experiencia docente con CursoEdo, integrando Markdown, LaTeX, Python y GitHub Pages para fomentar la exploración interactiva, simulación y ejecución de código en tiempo real en cursos de ingeniería.',
     url: 'https://denisosses.github.io/CursoEdo',
     bibtex: `@inproceedings{osses2024cursoedo,
   author    = {Osses Johns, Denis Orlando},
@@ -37,7 +37,7 @@ export const PUBLICATIONS: Publication[] = [
     id: 'oer-cursomulti-2025',
     year: '2025',
     type: 'Recurso docente',
-    title: 'CursoMulti: Libro interactivo abierto de Cálculo Multivariables (MAT203)',
+    title: 'CursoMulti: Libro interactivo abierto de Cálculo Multivariables',
     authors: 'Denis Osses',
     venue: 'Área de Matemáticas, FIC — Universidad Adolfo Ibáñez',
     summary:
@@ -45,7 +45,7 @@ export const PUBLICATIONS: Publication[] = [
     url: 'https://denisosses.github.io/CursoMulti',
     bibtex: `@misc{osses2025cursomulti,
   author       = {Osses, Denis},
-  title        = {CursoMulti: MAT203 C{\\'a}lculo Multivariables},
+  title        = {CursoMulti: C{\\'a}lculo Multivariables},
   howpublished = {\\url{https://denisosses.github.io/CursoMulti}},
   year         = {2025},
   note         = {{\\'A}rea de Matem{\\'a}ticas, FIC, Universidad Adolfo Ib{\\'a}{\\~n}ez}

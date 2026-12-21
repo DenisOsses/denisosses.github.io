@@ -15,7 +15,7 @@ export interface WorkItem {
 export const WORKS: WorkItem[] = [
   {
     id: 'cursomulti',
-    title: 'CursoMulti — MAT203 Cálculo Multivariables',
+    title: 'CursoMulti — Cálculo en Varias Variables',
     category: 'Cursos interactivos',
     year: '2025–2026',
     summary:
@@ -29,7 +29,7 @@ export const WORKS: WorkItem[] = [
   },
   {
     id: 'cursoedo',
-    title: 'CursoEdo — MAT208 Ecuaciones Diferenciales',
+    title: 'CursoEdo — Ecuaciones Diferenciales',
     category: 'Cursos interactivos',
     year: '2024–2026',
     summary:

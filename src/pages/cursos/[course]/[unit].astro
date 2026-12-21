@@ -28,7 +28,7 @@ const nextEntry = idx < siblings.length - 1 ? siblings[idx + 1] : undefined;
 <ReadingLayout
   title={`${entry.data.title} — ${course.title}`}
   description={entry.data.summary}
-  eyebrow={`${course.code} · ${entry.data.unitLabel}`}
+  eyebrow={entry.data.unitLabel}
   badge={course.shortTitle}
   badgeVariant={course.accent}
   breadcrumbs={[

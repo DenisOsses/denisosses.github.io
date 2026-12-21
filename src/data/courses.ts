@@ -10,7 +10,6 @@ export interface IntegratedBook {
 
 export interface CourseInfo {
   slug: string;
-  code: string;
   title: string;
   shortTitle: string;
   symbol: string;
@@ -39,7 +38,6 @@ export const AUTHOR = {
 export const COURSES: CourseInfo[] = [
   {
     slug: 'algebra',
-    code: 'MAT101',
     title: 'Álgebra',
     shortTitle: 'Álgebra',
     symbol: 'x²',
@@ -54,7 +52,6 @@ export const COURSES: CourseInfo[] = [
   },
   {
     slug: 'calculo-diferencial',
-    code: 'MAT103',
     title: 'Cálculo Diferencial',
     shortTitle: 'Cálculo Diferencial',
     symbol: "f'",
@@ -67,7 +64,6 @@ export const COURSES: CourseInfo[] = [
   },
   {
     slug: 'algebra-lineal',
-    code: 'MAT105',
     title: 'Álgebra Lineal',
     shortTitle: 'Álgebra Lineal',
     symbol: 'λv',
@@ -80,7 +76,6 @@ export const COURSES: CourseInfo[] = [
   },
   {
     slug: 'calculo-integral',
-    code: 'MAT107',
     title: 'Cálculo Integral',
     shortTitle: 'Cálculo Integral',
     symbol: '∫',
@@ -95,7 +90,6 @@ export const COURSES: CourseInfo[] = [
   },
   {
     slug: 'calculo-varias-variables',
-    code: 'MAT203',
     title: 'Cálculo en Varias Variables',
     shortTitle: 'Varias Variables',
     symbol: '∇f',
@@ -119,15 +113,14 @@ export const COURSES: CourseInfo[] = [
       url: 'https://denisosses.github.io/CursoMulti',
       repo: 'https://github.com/DenisOsses/CursoMulti',
       badge: 'Integrado · CursoMulti',
-      term: 'MAT203 · 2025-1 / 2026-1',
+      term: '2025-1 / 2026-1',
       chaptersCount: '6 Unidades',
       summary:
-        'Libro web interactivo original desarrollado en Jupyter Book para MAT203 Cálculo Multivariables. Todas sus unidades están integradas con visualización moderna, sliders y Python en vivo.',
+        'Libro web interactivo original desarrollado en Jupyter Book para Cálculo en Varias Variables. Todas sus unidades están integradas con visualización moderna, sliders y Python en vivo.',
     },
   },
   {
     slug: 'ecuaciones-diferenciales',
-    code: 'MAT208',
     title: 'Ecuaciones Diferenciales',
     shortTitle: 'Ecuaciones Dif.',
     symbol: "y'",
@@ -151,10 +144,10 @@ export const COURSES: CourseInfo[] = [
       url: 'https://denisosses.github.io/CursoEdo',
       repo: 'https://github.com/DenisOsses/CursoEdo',
       badge: 'Integrado · CursoEdo',
-      term: 'MAT208 · 2024-2',
+      term: '2024-2',
       chaptersCount: '6 Unidades + Glosario',
       summary:
-        'Libro web interactivo original desarrollado en Jupyter Book para MAT208 Ecuaciones Diferenciales. Integrado capítulo a capítulo con campos direccionales interactivos, osciladores y código Python ejecutable.',
+        'Libro web interactivo original desarrollado en Jupyter Book para Ecuaciones Diferenciales. Integrado capítulo a capítulo con campos direccionales interactivos, osciladores y código Python ejecutable.',
     },
   },
 ];

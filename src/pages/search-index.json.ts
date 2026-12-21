@@ -9,7 +9,7 @@ export const GET: APIRoute = async () => {
   const writings = await getCollection('writings');
 
   const courseEntries = COURSES.map((c) => ({
-    title: `${c.title} (${c.code})`,
+    title: c.title,
     category: 'Curso',
     summary: c.description,
     tags: c.topics,
